@@ -9,7 +9,7 @@ export interface PaymentAllocation {
     invoiceId: string;
     /** The invoice line the amount was allocated to, as returned by the invoice lines endpoint. */
     invoiceLineId: string;
-    /** Allocated amount in cents (minor currency units). */
+    /** Allocated amount in the payment currency's ISO 4217 minor units (cents for USD, whole yen for JPY). */
     amount: number;
     /** Three-letter ISO currency code. */
     currency: string;

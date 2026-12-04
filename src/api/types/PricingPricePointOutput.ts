@@ -5,8 +5,12 @@ import type * as Paid from "../index.js";
 export interface PricingPricePointOutput {
     currency: string;
     unitPrice: number;
+    /** The price per unit when it has a fraction of a cent, as exact decimal text in the currency's smallest unit (cents for USD): `"0.04"` is $0.0004 per unit. When present, it is the price: read it instead of `unitPrice`. See [Sub-cent pricing](https://docs.paid.ai/documentation/billing/sub-cent-pricing). */
+    unitPriceDecimal?: string;
     tiers?: Paid.PricingTierOutput[];
     minQuantity?: number;
     maxQuantity?: number;
     includedQuantity?: number;
+    /** The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text ("50000" is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. */
+    minimumChargeDecimal?: string;
 }

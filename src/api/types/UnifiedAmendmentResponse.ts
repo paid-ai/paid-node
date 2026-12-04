@@ -17,6 +17,17 @@ export interface UnifiedAmendmentResponse {
     createdLineIds: string[] | null;
     /** The compiled plan that was executed. JSON null when no plan was computed. */
     plan: Paid.AmendmentPlan | null;
+    /** `scheduled` when the amendment takes effect on a later day (cancel it before then), `inEffect` otherwise. */
+    status?: UnifiedAmendmentResponse.Status;
     /** Accepts any additional properties */
     [key: string]: any;
+}
+
+export namespace UnifiedAmendmentResponse {
+    /** `scheduled` when the amendment takes effect on a later day (cancel it before then), `inEffect` otherwise. */
+    export const Status = {
+        Scheduled: "scheduled",
+        InEffect: "inEffect",
+    } as const;
+    export type Status = (typeof Status)[keyof typeof Status];
 }

@@ -3,6 +3,8 @@
 import type * as Paid from "../index.js";
 
 export interface ViewDataResponse {
+    /** Deprecated. Always {}: every amount is in the currency's ISO 4217 minor unit (JPY 0, USD 2, KWD 3). */
+    storedCurrencyDecimals: Record<string, number>;
     context?: Paid.CustomViewDataContext;
     /** Result sets keyed by query id. Each value is an array of row objects (column name → value); 64-bit integers are returned as JSON strings to preserve precision. */
     data: Record<string, Record<string, unknown>[]>;

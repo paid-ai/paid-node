@@ -8,7 +8,7 @@ export interface AmendmentLineOptions {
     attributes: Paid.AmendmentAttributeOptions[];
     /** Line-level intents, such as `updateLineTerm`. */
     intents?: Paid.AmendmentIntentOptions[];
-    /** Set when this line cannot be amended. */
+    /** Set when this line cannot be amended, for example in options for a later date when it carries metered usage or credits. */
     lockedReason?: string;
     /** Accepts any additional properties */
     [key: string]: any;

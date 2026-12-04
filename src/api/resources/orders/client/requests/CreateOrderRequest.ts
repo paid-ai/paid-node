@@ -26,6 +26,8 @@ export interface CreateOrderRequest {
     autoPostInvoices?: boolean;
     autoSendBillingEmails?: boolean;
     autoSendPaymentEmails?: boolean;
+    /** Whether the order's invoices include your account's payment instructions. Omitted, the order takes your account's default setting. The customer's own bank transfer details are shown either way. */
+    showBankDetails?: boolean;
     lines?: Paid.CreateOrderLineRequest[];
     billingFrequencyOverride?: Paid.OrderBillingFrequencyOverride;
     /** Purchase order number printed on invoices generated from this order. */

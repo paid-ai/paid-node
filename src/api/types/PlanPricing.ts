@@ -8,6 +8,8 @@ export interface PlanPricing {
     chargeType: string;
     pricingModel: string;
     pricePoints: Record<string, unknown>[];
+    /** Exact overage price per credit, keyed by currency, as decimal text in the currency's smallest unit (cents for USD): `"0.4"` is $0.004 per credit. Use it for an overage price below a cent; when present, it is used instead of overageUnitPrices. Requires sub-cent pricing to be on for your organization. Only on prepaid credit pricing and credit grants. See [Sub-cent pricing](https://docs.paid.ai/documentation/billing/sub-cent-pricing). */
+    overageUnitPricesDecimal?: Record<string, string | null> | null;
     /** Accepts any additional properties */
     [key: string]: any;
 }
