@@ -2,19 +2,32 @@
 
 export interface TieredPricePoint {
     currency: string;
+    /** Send "custom" to replace a saved sub-cent price with the price in this request. Requires sub-cent pricing to be on for your organization. Without it or a unitPriceDecimal, an update keeps a saved sub-cent price while the rate is unchanged, and refuses a change to the rate. You can also replace the price by sending it as unitPriceDecimal. See [Sub-cent pricing](https://docs.paid.ai/documentation/billing/sub-cent-pricing). */
+    unitPriceOrigin?: TieredPricePoint.UnitPriceOrigin;
     unitPrice: number;
     tiers: TieredPricePoint.Tiers.Item[];
     minQuantity?: number;
     maxQuantity?: number;
     includedQuantity?: number;
+    /** The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text ("50000" is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. On an update, leave it out to keep the current minimum, or send null to remove it. */
+    minimumChargeDecimal?: string | null;
 }
 
 export namespace TieredPricePoint {
+    /** Send "custom" to replace a saved sub-cent price with the price in this request. Requires sub-cent pricing to be on for your organization. Without it or a unitPriceDecimal, an update keeps a saved sub-cent price while the rate is unchanged, and refuses a change to the rate. You can also replace the price by sending it as unitPriceDecimal. See [Sub-cent pricing](https://docs.paid.ai/documentation/billing/sub-cent-pricing). */
+    export const UnitPriceOrigin = {
+        Custom: "custom",
+    } as const;
+    export type UnitPriceOrigin = (typeof UnitPriceOrigin)[keyof typeof UnitPriceOrigin];
     export type Tiers = Tiers.Item[];
 
     export namespace Tiers {
         export interface Item {
             flatAmount?: number;
+            /** The tier's flat amount as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: `"0.04"` is $0.0004. Use it for a price below a cent; when present, it is the price and replaces `flatAmount`. Only for usage pricing with volume or graduated tiers, when sub-cent pricing is on for your organization. Set it on the product's pricing; a plan can't override it. See [Sub-cent pricing](https://docs.paid.ai/documentation/billing/sub-cent-pricing). */
+            flatAmountDecimal?: string;
+            /** The tier's price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: `"0.04"` is $0.0004. Use it for a price below a cent; when present, it is the price and replaces `unitAmount`. Only for usage pricing with volume or graduated tiers, when sub-cent pricing is on for your organization. Set it on the product's pricing; a plan can't override it. See [Sub-cent pricing](https://docs.paid.ai/documentation/billing/sub-cent-pricing). */
+            unitAmountDecimal?: string;
             index?: number;
             lowerBound: number;
             number?: number;

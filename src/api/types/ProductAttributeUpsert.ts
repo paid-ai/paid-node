@@ -5,6 +5,7 @@ import type * as Paid from "../index.js";
 export interface ProductAttributeUpsert {
     productAttributeId?: string;
     name: string;
+    /** Whether the attribute can be sold. A new attribute is active unless this is false. Set false to stop selling an attribute: orders that already have it keep it, but new orders, checkouts and plan links refuse it with CATALOG_ATTRIBUTE_INACTIVE. */
     active?: boolean;
     pricing: Paid.ProductPricingInput;
     creditBenefits?: Paid.ProductCreditBenefitInput[];

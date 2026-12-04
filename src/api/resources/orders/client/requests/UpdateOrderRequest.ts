@@ -25,6 +25,8 @@ export interface UpdateOrderRequest {
     autoPostInvoices?: boolean;
     autoSendBillingEmails?: boolean;
     autoSendPaymentEmails?: boolean;
+    /** Whether the order's invoices include your account's payment instructions. Omitted, the setting is unchanged. The customer's own bank transfer details are shown either way. */
+    showBankDetails?: boolean;
     /** Purchase order number printed on invoices generated from this order. */
     purchaseOrderReference?: string | null;
 }

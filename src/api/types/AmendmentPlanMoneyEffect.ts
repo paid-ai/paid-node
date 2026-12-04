@@ -5,7 +5,7 @@ import type * as Paid from "../index.js";
 export interface AmendmentPlanMoneyEffect {
     /** Index of the request intent that produced this entry. */
     intentIndex: number;
-    /** Proration settles now. First-period charge is billed at the next run. */
+    /** Proration settles now, or on `billsOn` when set (a scheduled split of an arrears cycle settles on that cycle's bill). First-period charge is billed at the next run. */
     kind: AmendmentPlanMoneyEffect.Kind;
     orderLineAttributeId?: string;
     orderLineId?: string;
@@ -20,12 +20,14 @@ export interface AmendmentPlanMoneyEffect {
     remainingDays: number;
     totalDaysInCycle: number;
     billing: Paid.AmendmentMoneyBilling;
+    /** The day billing invoices this amount, when not the effective date. A scheduled change dated inside an arrears fee's cycle is settled on that cycle's bill. */
+    billsOn?: string;
     /** Accepts any additional properties */
     [key: string]: any;
 }
 
 export namespace AmendmentPlanMoneyEffect {
-    /** Proration settles now. First-period charge is billed at the next run. */
+    /** Proration settles now, or on `billsOn` when set (a scheduled split of an arrears cycle settles on that cycle's bill). First-period charge is billed at the next run. */
     export const Kind = {
         ProrationCredit: "prorationCredit",
         ProrationCharge: "prorationCharge",

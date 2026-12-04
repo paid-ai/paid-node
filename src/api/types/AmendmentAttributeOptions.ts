@@ -10,7 +10,7 @@ export interface AmendmentAttributeOptions {
     meteredUsage: boolean;
     /** Intents available on this attribute, with the axis choices each supports. */
     intents: Paid.AmendmentIntentOptions[];
-    /** Set when this attribute cannot be amended, for example seat-based charges. */
+    /** Set when this attribute cannot be amended, for example seat-based charges, or, in options for a later date, metered usage or credits a scheduled amendment cannot change yet. */
     lockedReason?: string;
     /** Accepts any additional properties */
     [key: string]: any;
