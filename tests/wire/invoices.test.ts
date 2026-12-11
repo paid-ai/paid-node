@@ -25,6 +25,7 @@ describe("Invoices", () => {
                     postedDate: "2024-01-15T09:30:00Z",
                     dueDate: "2024-01-15T09:30:00Z",
                     currency: "currency",
+                    currencyDecimals: 1,
                     taxAmount: 1.1,
                     taxRate: 1.1,
                     taxStatus: "not_applicable",
@@ -42,6 +43,8 @@ describe("Invoices", () => {
                     taxExempt: true,
                     billingContactId: "billingContactId",
                     purchaseOrderReference: "purchaseOrderReference",
+                    sentAt: "2024-01-15T09:30:00Z",
+                    delivery: { status: "notIssued", reason: null, sentTo: ["sentTo"], lastAttempt: null },
                 },
             ],
             pagination: { limit: 1, offset: 1, total: 1, hasMore: true },
@@ -65,6 +68,7 @@ describe("Invoices", () => {
                     postedDate: "2024-01-15T09:30:00Z",
                     dueDate: "2024-01-15T09:30:00Z",
                     currency: "currency",
+                    currencyDecimals: 1,
                     taxAmount: 1.1,
                     taxRate: 1.1,
                     taxStatus: "not_applicable",
@@ -84,6 +88,13 @@ describe("Invoices", () => {
                     taxExempt: true,
                     billingContactId: "billingContactId",
                     purchaseOrderReference: "purchaseOrderReference",
+                    sentAt: "2024-01-15T09:30:00Z",
+                    delivery: {
+                        status: "notIssued",
+                        reason: null,
+                        sentTo: ["sentTo"],
+                        lastAttempt: null,
+                    },
                 },
             ],
             pagination: {
@@ -149,6 +160,7 @@ describe("Invoices", () => {
             postedDate: "2024-01-15T09:30:00Z",
             dueDate: "2024-01-15T09:30:00Z",
             currency: "currency",
+            currencyDecimals: 1,
             taxAmount: 1.1,
             taxRate: 1.1,
             taxStatus: "not_applicable",
@@ -166,6 +178,13 @@ describe("Invoices", () => {
             taxExempt: true,
             billingContactId: "billingContactId",
             purchaseOrderReference: "purchaseOrderReference",
+            sentAt: "2024-01-15T09:30:00Z",
+            delivery: {
+                status: "notIssued",
+                reason: "autoSendDisabled",
+                sentTo: ["sentTo"],
+                lastAttempt: { type: "queued", reason: "autoSendDisabled", at: "2024-01-15T09:30:00Z" },
+            },
         };
         server.mockEndpoint().get("/invoices/id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
 
@@ -186,6 +205,7 @@ describe("Invoices", () => {
             postedDate: "2024-01-15T09:30:00Z",
             dueDate: "2024-01-15T09:30:00Z",
             currency: "currency",
+            currencyDecimals: 1,
             taxAmount: 1.1,
             taxRate: 1.1,
             taxStatus: "not_applicable",
@@ -205,6 +225,17 @@ describe("Invoices", () => {
             taxExempt: true,
             billingContactId: "billingContactId",
             purchaseOrderReference: "purchaseOrderReference",
+            sentAt: "2024-01-15T09:30:00Z",
+            delivery: {
+                status: "notIssued",
+                reason: "autoSendDisabled",
+                sentTo: ["sentTo"],
+                lastAttempt: {
+                    type: "queued",
+                    reason: "autoSendDisabled",
+                    at: "2024-01-15T09:30:00Z",
+                },
+            },
         });
     });
 
@@ -268,6 +299,7 @@ describe("Invoices", () => {
             postedDate: "2024-01-15T09:30:00Z",
             dueDate: "2024-01-15T09:30:00Z",
             currency: "currency",
+            currencyDecimals: 1,
             taxAmount: 1.1,
             taxRate: 1.1,
             taxStatus: "not_applicable",
@@ -285,6 +317,13 @@ describe("Invoices", () => {
             taxExempt: true,
             billingContactId: "billingContactId",
             purchaseOrderReference: "purchaseOrderReference",
+            sentAt: "2024-01-15T09:30:00Z",
+            delivery: {
+                status: "notIssued",
+                reason: "autoSendDisabled",
+                sentTo: ["sentTo"],
+                lastAttempt: { type: "queued", reason: "autoSendDisabled", at: "2024-01-15T09:30:00Z" },
+            },
         };
         server
             .mockEndpoint()
@@ -312,6 +351,7 @@ describe("Invoices", () => {
             postedDate: "2024-01-15T09:30:00Z",
             dueDate: "2024-01-15T09:30:00Z",
             currency: "currency",
+            currencyDecimals: 1,
             taxAmount: 1.1,
             taxRate: 1.1,
             taxStatus: "not_applicable",
@@ -331,6 +371,17 @@ describe("Invoices", () => {
             taxExempt: true,
             billingContactId: "billingContactId",
             purchaseOrderReference: "purchaseOrderReference",
+            sentAt: "2024-01-15T09:30:00Z",
+            delivery: {
+                status: "notIssued",
+                reason: "autoSendDisabled",
+                sentTo: ["sentTo"],
+                lastAttempt: {
+                    type: "queued",
+                    reason: "autoSendDisabled",
+                    at: "2024-01-15T09:30:00Z",
+                },
+            },
         });
     });
 
@@ -438,6 +489,7 @@ describe("Invoices", () => {
                     taxRate: 1.1,
                     totalPriceAfterTax: 1.1,
                     currency: "currency",
+                    currencyDecimals: 1,
                     description: "description",
                     balanceAmount: 1.1,
                     creditedAmount: 1.1,
@@ -468,6 +520,7 @@ describe("Invoices", () => {
                     taxRate: 1.1,
                     totalPriceAfterTax: 1.1,
                     currency: "currency",
+                    currencyDecimals: 1,
                     description: "description",
                     balanceAmount: 1.1,
                     creditedAmount: 1.1,

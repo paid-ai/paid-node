@@ -42,7 +42,7 @@ export interface CreateSignalSummaryExportRequest {
     copyFrom?: string;
     /** Start of the window, inclusive, snapped down to a period start. Cannot be earlier than 2025-09-01. */
     from: string;
-    /** End of the window, exclusive, snapped down to a period start. */
+    /** End of the window, exclusive, snapped down to a period start. At most 250 months after from. */
     to: string;
     /** Restrict the file to these customers. Accepts Paid IDs, UUIDs, or your external IDs. Omit for every customer. */
     customerIds?: string[];

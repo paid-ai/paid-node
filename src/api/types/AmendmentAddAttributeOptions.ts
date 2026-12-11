@@ -7,6 +7,8 @@ import type * as Paid from "../index.js";
  */
 export interface AmendmentAddAttributeOptions {
     axes: Paid.AmendmentAddAxisOptions[];
+    /** In options for a later date: pricing a scheduled `addAttribute` is refused for, with the error code and reason it returns. */
+    refused?: Paid.AmendmentAddRefusal[];
     /** Accepts any additional properties */
     [key: string]: any;
 }

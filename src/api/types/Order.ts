@@ -4,6 +4,8 @@ import type * as Paid from "../index.js";
 
 export interface Order {
     id: string;
+    /** Your own ID for this order, as set when it was created or last updated; null when it has none. Filter the order list by it with the externalId query parameter. */
+    externalId: string | null;
     customerId: string;
     billingCustomerId: string | null;
     billingContactIds: string[];
@@ -13,6 +15,10 @@ export interface Order {
     name: string;
     startDate: string;
     subscriptionTerms: number | null;
+    /** Three-letter ISO currency code of the order's amounts. */
+    currency: string;
+    /** Deprecated: the currency's ISO 4217 decimals, which every amount here is in: 2 for USD (4999 is $49.99), 0 for JPY (1500 is ¥1,500). Divide amounts by 10^currencyDecimals; never assume 100. */
+    currencyDecimals: number;
     billedAmountNoTax: number;
     billedTax: number;
     estimatedTax: number;

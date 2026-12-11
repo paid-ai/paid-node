@@ -22,6 +22,8 @@ export interface AmendmentPlan {
     stateDiff: Paid.AmendmentPlanAttributeDiff[] | null;
     /** Pass this to execute for two-phase drift protection. */
     planHash: string;
+    /** True when `effectiveDate` is a later day: the amendment is scheduled, and nothing it changes governs before that date. */
+    scheduled?: boolean;
     /** Accepts any additional properties */
     [key: string]: any;
 }

@@ -59,6 +59,7 @@ export class Invoices {
             displayNumber,
             purchaseOrderReference,
             currency,
+            deliveryStatus,
         } = request;
         const _queryParams: Record<string, string | string[] | object | object[] | null> = {};
         if (limit != null) {
@@ -115,6 +116,10 @@ export class Invoices {
 
         if (currency != null) {
             _queryParams.currency = currency;
+        }
+
+        if (deliveryStatus != null) {
+            _queryParams.deliveryStatus = deliveryStatus;
         }
 
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(

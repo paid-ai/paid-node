@@ -11,6 +11,7 @@ export interface PlannedOperations {
     copies?: Paid.PlannedCopy[];
     adds?: Paid.PlannedAdd[];
     orderTerm?: Paid.PlannedOrderTerm;
+    pendingProrations?: Paid.PlannedPendingProration[];
     /** Accepts any additional properties */
     [key: string]: any;
 }

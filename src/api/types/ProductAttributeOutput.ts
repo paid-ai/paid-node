@@ -5,6 +5,7 @@ import type * as Paid from "../index.js";
 export interface ProductAttributeOutput {
     productAttributeId: string;
     name: string;
+    /** False when the attribute is no longer sold: orders that already have it keep it, and new orders cannot add it. */
     active: boolean;
     pricing: Paid.ProductPricingOutput | null;
     creditBenefits: Paid.ProductCreditBenefitOutput[];
