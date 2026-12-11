@@ -9,4 +9,6 @@
 export interface GetOrderAmendmentOptionsRequest {
     /** Display id of the order (for example `ord_5rLZXDFSHNw`). Line and attribute ids in amendment bodies are UUIDs from the options response. */
     orderId: string;
+    /** Answer for an amendment dated this day (YYYY-MM-DD or RFC 3339, read as a UTC day): the order as of that date, after every amendment scheduled before it. Omitted or today: now. */
+    effectiveDate?: string;
 }

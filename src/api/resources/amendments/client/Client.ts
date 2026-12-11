@@ -21,7 +21,7 @@ export class Amendments {
     }
 
     /**
-     * Returns which amendments the order admits right now: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
+     * Returns which amendments the order admits right now, or for an amendment dated `effectiveDate`: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
      *
      * @param {Paid.GetOrderAmendmentOptionsRequest} request
      * @param {Amendments.RequestOptions} requestOptions - Request-specific configuration.
@@ -48,7 +48,12 @@ export class Amendments {
         request: Paid.GetOrderAmendmentOptionsRequest,
         requestOptions?: Amendments.RequestOptions,
     ): Promise<core.WithRawResponse<Paid.AmendmentOptions>> {
-        const { orderId } = request;
+        const { orderId, effectiveDate } = request;
+        const _queryParams: Record<string, string | string[] | object | object[] | null> = {};
+        if (effectiveDate != null) {
+            _queryParams.effectiveDate = effectiveDate;
+        }
+
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             this._options?.headers,
             mergeOnlyDefinedHeaders({ Authorization: await this._getAuthorizationHeader() }),
@@ -63,7 +68,7 @@ export class Amendments {
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -304,6 +309,192 @@ export class Amendments {
                 });
             case "timeout":
                 throw new errors.PaidTimeoutError("Timeout exceeded when calling POST /orders/{orderId}/amendments.");
+            case "unknown":
+                throw new errors.PaidError({
+                    message: _response.error.errorMessage,
+                    rawResponse: _response.rawResponse,
+                });
+        }
+    }
+
+    /**
+     * Every amendment executed with a later `effectiveDate`, latest effective date first, with its status: scheduled, inEffect or canceled.
+     *
+     * @param {Paid.ListScheduledOrderAmendmentsRequest} request
+     * @param {Amendments.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Paid.ForbiddenError}
+     * @throws {@link Paid.NotFoundError}
+     * @throws {@link Paid.InternalServerError}
+     *
+     * @example
+     *     await client.amendments.listScheduledOrderAmendments({
+     *         orderId: "orderId"
+     *     })
+     */
+    public listScheduledOrderAmendments(
+        request: Paid.ListScheduledOrderAmendmentsRequest,
+        requestOptions?: Amendments.RequestOptions,
+    ): core.HttpResponsePromise<Paid.ScheduledAmendmentList> {
+        return core.HttpResponsePromise.fromPromise(this.__listScheduledOrderAmendments(request, requestOptions));
+    }
+
+    private async __listScheduledOrderAmendments(
+        request: Paid.ListScheduledOrderAmendmentsRequest,
+        requestOptions?: Amendments.RequestOptions,
+    ): Promise<core.WithRawResponse<Paid.ScheduledAmendmentList>> {
+        const { orderId } = request;
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({ Authorization: await this._getAuthorizationHeader() }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PaidEnvironment.Default,
+                `orders/${core.url.encodePathParam(orderId)}/amendments/scheduled`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryParameters: requestOptions?.queryParams,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Paid.ScheduledAmendmentList, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 403:
+                    throw new Paid.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new Paid.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Paid.InternalServerError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.PaidError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        switch (_response.error.reason) {
+            case "non-json":
+                throw new errors.PaidError({
+                    statusCode: _response.error.statusCode,
+                    body: _response.error.rawBody,
+                    rawResponse: _response.rawResponse,
+                });
+            case "timeout":
+                throw new errors.PaidTimeoutError(
+                    "Timeout exceeded when calling GET /orders/{orderId}/amendments/scheduled.",
+                );
+            case "unknown":
+                throw new errors.PaidError({
+                    message: _response.error.errorMessage,
+                    rawResponse: _response.rawResponse,
+                });
+        }
+    }
+
+    /**
+     * Undoes a scheduled amendment before its effective date, restoring the order exactly as it was. Where scheduled amendments share lines, cancel the latest first (409 `CANCEL_NEWER_SCHEDULED_FIRST`). Returns 409 `AMENDMENT_ALREADY_IN_EFFECT` from its date, `AMENDMENT_ALREADY_BILLED` once what it set up has billed, and `CANCEL_WOULD_NOT_RESTORE_SCHEDULES` for an order-term change that canceled later scheduled amendments.
+     *
+     * @param {Paid.CancelScheduledAmendmentRequest} request
+     * @param {Amendments.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Paid.BadRequestError}
+     * @throws {@link Paid.ForbiddenError}
+     * @throws {@link Paid.NotFoundError}
+     * @throws {@link Paid.ConflictError}
+     * @throws {@link Paid.InternalServerError}
+     *
+     * @example
+     *     await client.amendments.cancelScheduledOrderAmendment({
+     *         orderId: "orderId",
+     *         amendmentId: "amendmentId",
+     *         orderVersion: 1
+     *     })
+     */
+    public cancelScheduledOrderAmendment(
+        request: Paid.CancelScheduledAmendmentRequest,
+        requestOptions?: Amendments.RequestOptions,
+    ): core.HttpResponsePromise<Paid.CancelScheduledAmendmentResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__cancelScheduledOrderAmendment(request, requestOptions));
+    }
+
+    private async __cancelScheduledOrderAmendment(
+        request: Paid.CancelScheduledAmendmentRequest,
+        requestOptions?: Amendments.RequestOptions,
+    ): Promise<core.WithRawResponse<Paid.CancelScheduledAmendmentResponse>> {
+        const { orderId, amendmentId, ..._body } = request;
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({ Authorization: await this._getAuthorizationHeader() }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.PaidEnvironment.Default,
+                `orders/${core.url.encodePathParam(orderId)}/amendments/${core.url.encodePathParam(amendmentId)}/cancel`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryParameters: requestOptions?.queryParams,
+            requestType: "json",
+            body: _body,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Paid.CancelScheduledAmendmentResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Paid.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Paid.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new Paid.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                case 409:
+                    throw new Paid.ConflictError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Paid.InternalServerError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.PaidError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        switch (_response.error.reason) {
+            case "non-json":
+                throw new errors.PaidError({
+                    statusCode: _response.error.statusCode,
+                    body: _response.error.rawBody,
+                    rawResponse: _response.rawResponse,
+                });
+            case "timeout":
+                throw new errors.PaidTimeoutError(
+                    "Timeout exceeded when calling POST /orders/{orderId}/amendments/{amendmentId}/cancel.",
+                );
             case "unknown":
                 throw new errors.PaidError({
                     message: _response.error.errorMessage,

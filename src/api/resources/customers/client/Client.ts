@@ -682,7 +682,7 @@ export class Customers {
     }
 
     /**
-     * Delete a customer by Paid display ID. Use the value returned as `customer.id`, for example `cus_abc123`. If you have your own customer ID, use `DELETE /api/v2/customers/external/{externalId}`. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 `CUSTOMER_HAS_ASSOCIATIONS` and `details` lists what is linked.
+     * Delete a customer by Paid display ID. Use the value returned as `customer.id`, for example `cus_abc123`. If you have your own customer ID, use `DELETE /api/v2/customers/external/{externalId}`. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 `CUSTOMER_HAS_ASSOCIATIONS` and `details` lists what is linked. While the organization's billing rules are being switched, the request returns 409 `BILLING_RULES_UPDATING`; retry it later.
      *
      * @param {Paid.DeleteCustomerByIdRequest} request
      * @param {Customers.RequestOptions} requestOptions - Request-specific configuration.
@@ -1321,7 +1321,7 @@ export class Customers {
     }
 
     /**
-     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 `CUSTOMER_HAS_ASSOCIATIONS` and `details` lists what is linked.
+     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 `CUSTOMER_HAS_ASSOCIATIONS` and `details` lists what is linked. While the organization's billing rules are being switched, the request returns 409 `BILLING_RULES_UPDATING`; retry it later.
      *
      * @param {Paid.DeleteCustomerByExternalIdRequest} request
      * @param {Customers.RequestOptions} requestOptions - Request-specific configuration.
@@ -5277,9 +5277,7 @@ export class Customers {
      *     await client.customers.setCustomerUnitCapByExternalId({
      *         externalId: "customer_123",
      *         externalCustomerUnitId: "tenant-a",
-     *         body: {
-     *             amount: 10000
-     *         }
+     *         body: {}
      *     })
      */
     public setCustomerUnitCapByExternalId(
@@ -5677,9 +5675,7 @@ export class Customers {
      *     await client.customers.setCustomerUnitCap({
      *         id: "cus_abc123",
      *         externalCustomerUnitId: "tenant-a",
-     *         body: {
-     *             amount: 10000
-     *         }
+     *         body: {}
      *     })
      */
     public setCustomerUnitCap(

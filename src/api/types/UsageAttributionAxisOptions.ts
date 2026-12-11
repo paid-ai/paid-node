@@ -17,6 +17,8 @@ export namespace UsageAttributionAxisOptions {
             value: Paid.UsageAttributionAxisValue;
             /** True when this is the value used if you omit the choice. */
             isDefault: boolean;
+            /** On `updatePricing` in options for a later date: this default holds only when the new pricing uses one of these pricing models (for example `PerUnit`); otherwise `none` applies. */
+            defaultForNewPricingModels?: string[];
             /** False when this option cannot be chosen for this intent. */
             available: boolean;
             /** Why the option is unavailable, when `available` is false. */

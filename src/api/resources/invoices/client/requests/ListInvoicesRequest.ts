@@ -33,4 +33,6 @@ export interface ListInvoicesRequest {
     purchaseOrderReference?: string;
     /** Filter by invoice currency code (case-insensitive, e.g. USD). */
     currency?: string;
+    /** Only finalized invoices whose email delivery is this. For "issued but never sent", pass notSent: it matches notSent and failed, and each row's delivery.reason says why. noRecord means Paid has no evidence either way: say so, never call those "not sent". Only for accounts with invoice delivery status enabled. Otherwise 400 FEATURE_NOT_ENABLED. */
+    deliveryStatus?: Paid.ListInvoicesRequestDeliveryStatus;
 }
