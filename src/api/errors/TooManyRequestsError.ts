@@ -5,7 +5,7 @@ import * as errors from "../../errors/index.js";
 import type * as Paid from "../index.js";
 
 export class TooManyRequestsError extends errors.PaidError {
-    constructor(body: Paid.ErrorResponse, rawResponse?: core.RawResponse) {
+    constructor(body: Paid.ApiError, rawResponse?: core.RawResponse) {
         super({
             message: "TooManyRequestsError",
             statusCode: 429,

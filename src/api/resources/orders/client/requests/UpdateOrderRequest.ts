@@ -5,38 +5,38 @@ import type * as Paid from "../../../../index.js";
 /**
  * @example
  *     {
- *         id: "id"
+ *         order: "order"
  *     }
  */
 export interface UpdateOrderRequest {
-    id: string;
+    /** A Paid ID, external ID or resource key, as supported by the referenced resource. */
+    order: string;
+    /** Replaces the list, up to 100: `con_` contacts of the customer who pays, who receive its invoice emails from now on, including later emails about invoices already made; `[]` removes them all. Another customer's contact is `customer_mismatch` and an archived one not already listed `resource_archived`, both with `param: billingContacts[i]`. */
+    billingContacts?: string[];
+    /** The customer who pays for invoices issued from now on; null bills the order's customer. */
+    billTo?: string | null;
+    /** Your stable identifier, 1 to 255 characters; null removes it. One another order of the account holds for overlapping dates is `resource_exists`. */
+    externalId?: string | null;
+    invoiceSettings?: Paid.UpdateOrderInvoiceSettings;
+    /** Replaces the whole map; `{}` removes every key. Values up to 500 characters. */
+    metadata?: Record<string, string>;
+    /** The resource name. */
     name?: string;
-    startDate?: string;
-    endDate?: string;
-    subscriptionTerms?: number;
-    creationState?: Paid.OrderCreationState;
-    /** Day of month for billing anchor (1-31). Defaults to start date day if not provided. */
-    billingAnchor?: number;
+    /** Payment terms of invoices issued from now on. An order that stores none bills on net30. */
     paymentTerms?: UpdateOrderRequest.PaymentTerms;
-    externalId?: string;
-    metadata?: Record<string, unknown>;
-    billingCustomerId?: string;
-    billingContactIds?: string[];
-    autoPostInvoices?: boolean;
-    autoSendBillingEmails?: boolean;
-    autoSendPaymentEmails?: boolean;
-    /** Purchase order number printed on invoices generated from this order. */
-    purchaseOrderReference?: string | null;
+    /** Purchase-order number printed on invoices issued from now on; null removes it. */
+    purchaseOrderNumber?: string | null;
 }
 
 export namespace UpdateOrderRequest {
+    /** Payment terms of invoices issued from now on. An order that stores none bills on net30. */
     export const PaymentTerms = {
-        DueOnReceipt: "DueOnReceipt",
-        Net15: "Net15",
-        Net30: "Net30",
-        Net45: "Net45",
-        Net60: "Net60",
-        Net90: "Net90",
+        DueOnReceipt: "dueOnReceipt",
+        Net15: "net15",
+        Net30: "net30",
+        Net45: "net45",
+        Net60: "net60",
+        Net90: "net90",
     } as const;
     export type PaymentTerms = (typeof PaymentTerms)[keyof typeof PaymentTerms];
 }

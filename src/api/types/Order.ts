@@ -2,35 +2,79 @@
 
 import type * as Paid from "../index.js";
 
+/**
+ * A Order resource.
+ */
 export interface Order {
+    /** The Order ID. */
     id: string;
-    customerId: string;
-    billingCustomerId: string | null;
-    billingContactIds: string[];
+    /** The type of object. Always `order`. */
+    object: Order.Object_;
+    /** When the object was created. */
     createdAt: string;
-    updatedAt: string;
-    endDate: string | null;
+    /** When the order last became active. Null for a draft, and for an order activated before the time was recorded. */
+    activatedAt: string | null;
+    /** Billing contact IDs. */
+    billingContacts: string[];
+    billingCycle: Paid.StoredOrderBillingCycle;
+    /** The customer who pays for the order. Defaults to the customer's `parent` when the order is created, then the customer itself. */
+    billTo: string | null;
+    /** Lowercase ISO 4217 currency code, e.g. `usd`. */
+    currency: string;
+    /** A Paid ID, external ID or resource key, as supported by the referenced resource. */
+    customer: string;
+    /** Exclusive end; null means no end. */
+    endsAt: string | null;
+    /** Your stable identifier, 1 to 255 characters. */
+    externalId: string | null;
+    invoiceSettings: Paid.StoredOrderInvoiceSettings;
+    /** Order lines, including ended lines. */
+    lines: Paid.OrderLine[];
+    /** `true` for an object on a live account, `false` on a test account. */
+    livemode: boolean;
+    /** String key-value pairs of your own, up to 500 characters per value. Always updatable. */
+    metadata: Record<string, string>;
+    /** The resource name. */
     name: string;
-    startDate: string;
-    subscriptionTerms: number | null;
-    billedAmountNoTax: number;
-    billedTax: number;
-    estimatedTax: number;
-    orderAmount: number;
-    pendingBillingAmount: number;
-    totalAmount: number;
-    totalBilledAmount: number;
-    creationState: Paid.OrderCreationState;
-    paymentTerms: string | null;
-    number: number;
-    metadata: Record<string, unknown> | null;
-    showPaymentLink: boolean | null;
-    showBankDetails: boolean | null;
-    autoPostInvoices: boolean | null;
-    autoSendBillingEmails: boolean | null;
-    autoSendPaymentEmails: boolean | null;
+    /** Every negotiated pricing entry on the order, including ended and scheduled ones. */
+    negotiatedPricing: Paid.NegotiatedPricingEntry[];
+    /** Purchase-order number printed on invoices. */
+    purchaseOrderNumber: string | null;
+    /** When billing starts. */
+    startsAt: string;
+    /** Order lifecycle state. */
+    status: Order.Status;
+    /** When the object was last changed. */
+    updatedAt: string;
+    /** Amendment concurrency version. */
     version: number;
-    billingFrequencyOverridden: boolean;
-    billingFrequencyOverride?: Paid.OrderBillingFrequencyOverride;
-    purchaseOrderReference: string | null;
+    /** Invoice payment terms. */
+    paymentTerms?: Order.PaymentTerms;
+}
+
+export namespace Order {
+    /** The type of object. Always `order`. */
+    export const Object_ = {
+        Order: "order",
+    } as const;
+    export type Object_ = (typeof Object_)[keyof typeof Object_];
+    /** Order lifecycle state. */
+    export const Status = {
+        Draft: "draft",
+        Activating: "activating",
+        Active: "active",
+        Paused: "paused",
+        Ended: "ended",
+    } as const;
+    export type Status = (typeof Status)[keyof typeof Status];
+    /** Invoice payment terms. */
+    export const PaymentTerms = {
+        DueOnReceipt: "dueOnReceipt",
+        Net15: "net15",
+        Net30: "net30",
+        Net45: "net45",
+        Net60: "net60",
+        Net90: "net90",
+    } as const;
+    export type PaymentTerms = (typeof PaymentTerms)[keyof typeof PaymentTerms];
 }

@@ -2,33 +2,74 @@
 
 import type * as Paid from "../index.js";
 
+/**
+ * A company you bill.
+ */
 export interface Customer {
-    /** Stable Paid customer display ID. Use this value as the `{id}` path parameter for customer routes, for example `GET /api/v2/customers/cus_abc123/state`. */
+    /** The customer's ID. Use it wherever a customer is named. */
     id: string;
-    name: string;
-    legalName: string | null;
-    email: string;
-    phone: string;
-    website: string;
-    externalId: string | null;
-    billingAddress: Paid.CustomerBillingAddressResponse | null;
-    creationState: Paid.CustomerCreationState;
-    /** Customer status: churned when the customer is marked as churned, active otherwise. */
-    status: Customer.Status;
-    churnDate: string | null;
-    vatNumber: string | null;
-    metadata: Record<string, unknown> | null;
-    defaultCurrency: Paid.CurrencyCode;
-    connections: Paid.CustomerConnections;
+    /** The type of object. Always `customer`. */
+    object: Customer.Object_;
+    /** When the object was created. */
     createdAt: string;
+    address: Paid.Address | null;
+    /** Whether `address` is complete enough to invoice the customer: `line1`, `city` and `country`, plus `state` where the country needs one and `postalCode` when the account collects tax. An order needs its payer's address to be complete. */
+    addressComplete: boolean;
+    /** When the customer was archived, or null. An archived customer stays readable and on its invoices, takes no new orders, and keeps its `externalId` reserved. */
+    archivedAt: string | null;
+    /** When the customer churned, or null. Informational: it does not stop billing. */
+    churnedAt: string | null;
+    /** The customer's preferred currency, as a lowercase ISO 4217 code: any currency Paid supports (`currencies.list`). Used for customer-facing reporting, such as the totals in the customer portal, never to bill: each order names its own currency. */
+    currency: string;
+    /** The customer's email of record: the buyer's email on e-invoices, the checkout prefill, and where payment receipts and value-rate verdicts are emailed. Paid doesn't send invoices to it: invoices go to the customer's contacts. */
+    email: string | null;
+    /** Your ID for the customer, 1 to 255 characters. Unique on your account, ignoring letter case, together with every alias. Events and other resources can name the customer by it; prefer the `cus_` ID for long-lived integrations. */
+    externalId: string | null;
+    /** Legal entity name for invoices, when it differs from `name`. */
+    legalName: string | null;
+    /** `true` for an object on a live account, `false` on a test account. */
+    livemode: boolean;
+    /** String key-value pairs of your own, up to 500 characters per value. Always updatable. */
+    metadata: Record<string, string>;
+    /** Display name, shown on invoices and value receipts. */
+    name: string;
+    /** The parent customer's `cus_` ID, or null. One level: a parent has no parent of its own. The full customer object when the request expands `parent`. */
+    parent: Customer.Parent;
+    /** The customer's phone number of record. */
+    phone: string | null;
+    /** The keys of the segments the customer is in, sorted by key, up to 20. Archived segments are never listed. Empty when it is in none. */
+    segments: string[];
+    /** `none`: taxed as usual. `exempt`: invoices carry no tax, and the tax provider is told the customer is exempt. `reverse`: reverse charge, for a business customer that accounts for VAT itself; the customer's VAT number is sent to the tax provider, which applies reverse charge where the rules allow, and the customer needs a VAT entry in `taxIds`. GST reverse charge is not supported yet. A change applies to invoices issued afterwards. More values may be added. */
+    taxExemptStatus: Customer.TaxExemptStatus;
+    /** The customer's tax IDs, shown on invoices. */
+    taxIds: Paid.CustomerTaxIdStored[];
+    /** When the object was last changed. */
     updatedAt: string;
+    /** The customer's website. */
+    website: string | null;
+    /** The `pm_` payment method this customer's invoices and auto top-ups follow: a card is charged, a bank transfer account is paid into. Null when there is none. Needs `Paid-Beta: payments=v1`. The full paymentMethod object when the request expands `defaultPaymentMethod`. */
+    defaultPaymentMethod?: Customer.DefaultPaymentMethod;
 }
 
 export namespace Customer {
-    /** Customer status: churned when the customer is marked as churned, active otherwise. */
-    export const Status = {
-        Active: "active",
-        Churned: "churned",
+    /** The type of object. Always `customer`. */
+    export const Object_ = {
+        Customer: "customer",
     } as const;
-    export type Status = (typeof Status)[keyof typeof Status];
+    export type Object_ = (typeof Object_)[keyof typeof Object_];
+    /**
+     * The parent customer's `cus_` ID, or null. One level: a parent has no parent of its own. The full customer object when the request expands `parent`.
+     */
+    export type Parent = string | Paid.Customer | unknown | null;
+    /** `none`: taxed as usual. `exempt`: invoices carry no tax, and the tax provider is told the customer is exempt. `reverse`: reverse charge, for a business customer that accounts for VAT itself; the customer's VAT number is sent to the tax provider, which applies reverse charge where the rules allow, and the customer needs a VAT entry in `taxIds`. GST reverse charge is not supported yet. A change applies to invoices issued afterwards. More values may be added. */
+    export const TaxExemptStatus = {
+        None: "none",
+        Exempt: "exempt",
+        Reverse: "reverse",
+    } as const;
+    export type TaxExemptStatus = (typeof TaxExemptStatus)[keyof typeof TaxExemptStatus];
+    /**
+     * The `pm_` payment method this customer's invoices and auto top-ups follow: a card is charged, a bank transfer account is paid into. Null when there is none. Needs `Paid-Beta: payments=v1`. The full paymentMethod object when the request expands `defaultPaymentMethod`.
+     */
+    export type DefaultPaymentMethod = string | Paid.PaymentMethod | unknown | null;
 }

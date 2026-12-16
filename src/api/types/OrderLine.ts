@@ -2,12 +2,21 @@
 
 import type * as Paid from "../index.js";
 
-export interface OrderLine {
-    id: string;
-    productId: string;
-    name: string;
-    description: string | null;
-    startDate: string;
-    endDate: string | null;
-    lineType: Paid.OrderLineType;
+/**
+ * A line on an order.
+ */
+export type OrderLine = Paid.OrderLine.Price | Paid.OrderLine.RateCard | Paid.OrderLine.Legacy;
+
+export namespace OrderLine {
+    export interface Price extends Paid.OrderLinePrice {
+        type: "price";
+    }
+
+    export interface RateCard extends Paid.OrderLineRateCard {
+        type: "rateCard";
+    }
+
+    export interface Legacy extends Paid.OrderLineLegacy {
+        type: "legacy";
+    }
 }

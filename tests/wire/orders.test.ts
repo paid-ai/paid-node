@@ -5,1876 +5,780 @@ import { PaidClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
 describe("Orders", () => {
-    test("listOrders (1)", async () => {
+    test("list (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
+            object: "list",
             data: [
                 {
-                    id: "id",
-                    customerId: "customerId",
-                    billingCustomerId: "billingCustomerId",
-                    billingContactIds: ["billingContactIds"],
+                    id: "ord_5Kp2Wz",
+                    object: "order",
                     createdAt: "2024-01-15T09:30:00Z",
+                    activatedAt: "2024-01-15T09:30:00Z",
+                    billingContacts: ["billingContacts"],
+                    billingCycle: { interval: "month", intervalCount: null },
+                    billTo: "cus_9Aa2Bc",
+                    currency: "usd",
+                    customer: "cus_9Aa2Bc",
+                    endsAt: "2028-01-01T00:00:00Z",
+                    externalId: "sf-opp-0061x00000AbCdE",
+                    invoiceSettings: {
+                        autoFinalize: true,
+                        autoSend: true,
+                        includePaymentInstructions: true,
+                        includePaymentLink: true,
+                        includeVirtualBankAccount: true,
+                        sendPaymentConfirmations: true,
+                    },
+                    lines: [
+                        {
+                            type: "price",
+                            id: "ordl_3Hq8Ta",
+                            object: "orderLine",
+                            charged: null,
+                            displayName: null,
+                            endedByAmendment: null,
+                            endsAt: null,
+                            invoice: null,
+                            name: "name",
+                            price: { price: "price" },
+                            startsAt: "2024-01-15T09:30:00Z",
+                        },
+                    ],
+                    livemode: true,
+                    metadata: { crmId: "0015g00000XyZ" },
+                    name: "Halberd 2027",
+                    negotiatedPricing: [
+                        {
+                            type: "contractedPrice",
+                            addedByAmendment: null,
+                            contractedPrice: {
+                                pricing: { type: "perUnit", perUnit: { unitAmount: "375", per: "1000000" } },
+                            },
+                            displayName: "Volume discount",
+                            endedByAmendment: null,
+                            endsAt: null,
+                            key: "volume",
+                            reportAs: "discount",
+                            source: { type: "manual" },
+                            startsAt: "2027-01-01T00:00:00Z",
+                            target: { type: "rate", rate: { rate: "large_model", rateCard: "lumen_api" } },
+                        },
+                    ],
+                    purchaseOrderNumber: "PO-88213",
+                    startsAt: "2027-01-01T00:00:00Z",
+                    status: "draft",
                     updatedAt: "2024-01-15T09:30:00Z",
-                    endDate: "2024-01-15T09:30:00Z",
-                    name: "name",
-                    startDate: "2024-01-15T09:30:00Z",
-                    subscriptionTerms: 1,
-                    billedAmountNoTax: 1.1,
-                    billedTax: 1.1,
-                    estimatedTax: 1.1,
-                    orderAmount: 1.1,
-                    pendingBillingAmount: 1.1,
-                    totalAmount: 1.1,
-                    totalBilledAmount: 1.1,
-                    creationState: "draft",
-                    paymentTerms: "paymentTerms",
-                    number: 1.1,
-                    metadata: { key: "value" },
-                    showPaymentLink: true,
-                    showBankDetails: true,
-                    autoPostInvoices: true,
-                    autoSendBillingEmails: true,
-                    autoSendPaymentEmails: true,
                     version: 1,
-                    billingFrequencyOverridden: true,
-                    billingFrequencyOverride: { frequency: "monthly" },
-                    purchaseOrderReference: "purchaseOrderReference",
+                    paymentTerms: "dueOnReceipt",
                 },
             ],
-            pagination: { limit: 1, offset: 1, total: 1, hasMore: true },
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
         };
-        server.mockEndpoint().get("/orders/").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+        server.mockEndpoint().get("/orders").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
 
-        const response = await client.orders.listOrders();
-        expect(response).toEqual({
+        const expected = {
+            object: "list",
             data: [
                 {
-                    id: "id",
-                    customerId: "customerId",
-                    billingCustomerId: "billingCustomerId",
-                    billingContactIds: ["billingContactIds"],
+                    id: "ord_5Kp2Wz",
+                    object: "order",
                     createdAt: "2024-01-15T09:30:00Z",
-                    updatedAt: "2024-01-15T09:30:00Z",
-                    endDate: "2024-01-15T09:30:00Z",
-                    name: "name",
-                    startDate: "2024-01-15T09:30:00Z",
-                    subscriptionTerms: 1,
-                    billedAmountNoTax: 1.1,
-                    billedTax: 1.1,
-                    estimatedTax: 1.1,
-                    orderAmount: 1.1,
-                    pendingBillingAmount: 1.1,
-                    totalAmount: 1.1,
-                    totalBilledAmount: 1.1,
-                    creationState: "draft",
-                    paymentTerms: "paymentTerms",
-                    number: 1.1,
+                    activatedAt: "2024-01-15T09:30:00Z",
+                    billingContacts: ["billingContacts"],
+                    billingCycle: {
+                        interval: "month",
+                        intervalCount: null,
+                    },
+                    billTo: "cus_9Aa2Bc",
+                    currency: "usd",
+                    customer: "cus_9Aa2Bc",
+                    endsAt: "2028-01-01T00:00:00Z",
+                    externalId: "sf-opp-0061x00000AbCdE",
+                    invoiceSettings: {
+                        autoFinalize: true,
+                        autoSend: true,
+                        includePaymentInstructions: true,
+                        includePaymentLink: true,
+                        includeVirtualBankAccount: true,
+                        sendPaymentConfirmations: true,
+                    },
+                    lines: [
+                        {
+                            type: "price",
+                            id: "ordl_3Hq8Ta",
+                            object: "orderLine",
+                            charged: null,
+                            displayName: null,
+                            endedByAmendment: null,
+                            endsAt: null,
+                            invoice: null,
+                            name: "name",
+                            price: {
+                                price: "price",
+                            },
+                            startsAt: "2024-01-15T09:30:00Z",
+                        },
+                    ],
+                    livemode: true,
                     metadata: {
-                        key: "value",
+                        crmId: "0015g00000XyZ",
                     },
-                    showPaymentLink: true,
-                    showBankDetails: true,
-                    autoPostInvoices: true,
-                    autoSendBillingEmails: true,
-                    autoSendPaymentEmails: true,
+                    name: "Halberd 2027",
+                    negotiatedPricing: [
+                        {
+                            type: "contractedPrice",
+                            addedByAmendment: null,
+                            contractedPrice: {
+                                pricing: {
+                                    type: "perUnit",
+                                    perUnit: {
+                                        unitAmount: "375",
+                                        per: "1000000",
+                                    },
+                                },
+                            },
+                            displayName: "Volume discount",
+                            endedByAmendment: null,
+                            endsAt: null,
+                            key: "volume",
+                            reportAs: "discount",
+                            source: {
+                                type: "manual",
+                            },
+                            startsAt: "2027-01-01T00:00:00Z",
+                            target: {
+                                type: "rate",
+                                rate: {
+                                    rate: "large_model",
+                                    rateCard: "lumen_api",
+                                },
+                            },
+                        },
+                    ],
+                    purchaseOrderNumber: "PO-88213",
+                    startsAt: "2027-01-01T00:00:00Z",
+                    status: "draft",
+                    updatedAt: "2024-01-15T09:30:00Z",
                     version: 1,
-                    billingFrequencyOverridden: true,
-                    billingFrequencyOverride: {
-                        frequency: "monthly",
-                    },
-                    purchaseOrderReference: "purchaseOrderReference",
+                    paymentTerms: "dueOnReceipt",
                 },
             ],
-            pagination: {
-                limit: 1,
-                offset: 1,
-                total: 1,
-                hasMore: true,
-            },
-        });
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
+        };
+        const page = await client.orders.list();
+
+        expect(expected.data).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.data).toEqual(nextPage.data);
     });
 
-    test("listOrders (2)", async () => {
+    test("list (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/orders").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.listOrders();
+            return await client.orders.list();
         }).rejects.toThrow(Paid.BadRequestError);
     });
 
-    test("listOrders (3)", async () => {
+    test("list (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.orders.listOrders();
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("listOrders (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.orders.listOrders();
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("createOrder (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { customerId: "customerId" };
         const rawResponseBody = {
-            id: "id",
-            customerId: "customerId",
-            billingCustomerId: "billingCustomerId",
-            billingContactIds: ["billingContactIds"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-            endDate: "2024-01-15T09:30:00Z",
-            name: "name",
-            startDate: "2024-01-15T09:30:00Z",
-            subscriptionTerms: 1,
-            billedAmountNoTax: 1.1,
-            billedTax: 1.1,
-            estimatedTax: 1.1,
-            orderAmount: 1.1,
-            pendingBillingAmount: 1.1,
-            totalAmount: 1.1,
-            totalBilledAmount: 1.1,
-            creationState: "draft",
-            paymentTerms: "paymentTerms",
-            number: 1.1,
-            metadata: { key: "value" },
-            showPaymentLink: true,
-            showBankDetails: true,
-            autoPostInvoices: true,
-            autoSendBillingEmails: true,
-            autoSendPaymentEmails: true,
-            version: 1,
-            billingFrequencyOverridden: true,
-            billingFrequencyOverride: { frequency: "monthly", customMonths: 1 },
-            purchaseOrderReference: "purchaseOrderReference",
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        server
-            .mockEndpoint()
-            .post("/orders/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.orders.createOrder({
-            customerId: "customerId",
-        });
-        expect(response).toEqual({
-            id: "id",
-            customerId: "customerId",
-            billingCustomerId: "billingCustomerId",
-            billingContactIds: ["billingContactIds"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-            endDate: "2024-01-15T09:30:00Z",
-            name: "name",
-            startDate: "2024-01-15T09:30:00Z",
-            subscriptionTerms: 1,
-            billedAmountNoTax: 1.1,
-            billedTax: 1.1,
-            estimatedTax: 1.1,
-            orderAmount: 1.1,
-            pendingBillingAmount: 1.1,
-            totalAmount: 1.1,
-            totalBilledAmount: 1.1,
-            creationState: "draft",
-            paymentTerms: "paymentTerms",
-            number: 1.1,
-            metadata: {
-                key: "value",
-            },
-            showPaymentLink: true,
-            showBankDetails: true,
-            autoPostInvoices: true,
-            autoSendBillingEmails: true,
-            autoSendPaymentEmails: true,
-            version: 1,
-            billingFrequencyOverridden: true,
-            billingFrequencyOverride: {
-                frequency: "monthly",
-                customMonths: 1,
-            },
-            purchaseOrderReference: "purchaseOrderReference",
-        });
-    });
-
-    test("createOrder (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { customerId: "customerId" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
+        server.mockEndpoint().get("/orders").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.createOrder({
-                customerId: "customerId",
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
+            return await client.orders.list();
+        }).rejects.toThrow(Paid.UnauthorizedError);
     });
 
-    test("createOrder (3)", async () => {
+    test("list (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { customerId: "customerId" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.createOrder({
-                customerId: "customerId",
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("createOrder (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { customerId: "customerId" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.createOrder({
-                customerId: "customerId",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("getOrderById (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            id: "id",
-            customerId: "customerId",
-            billingCustomerId: "billingCustomerId",
-            billingContactIds: ["billingContactIds"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-            endDate: "2024-01-15T09:30:00Z",
-            name: "name",
-            startDate: "2024-01-15T09:30:00Z",
-            subscriptionTerms: 1,
-            billedAmountNoTax: 1.1,
-            billedTax: 1.1,
-            estimatedTax: 1.1,
-            orderAmount: 1.1,
-            pendingBillingAmount: 1.1,
-            totalAmount: 1.1,
-            totalBilledAmount: 1.1,
-            creationState: "draft",
-            paymentTerms: "paymentTerms",
-            number: 1.1,
-            metadata: { key: "value" },
-            showPaymentLink: true,
-            showBankDetails: true,
-            autoPostInvoices: true,
-            autoSendBillingEmails: true,
-            autoSendPaymentEmails: true,
-            version: 1,
-            billingFrequencyOverridden: true,
-            billingFrequencyOverride: { frequency: "monthly", customMonths: 1 },
-            purchaseOrderReference: "purchaseOrderReference",
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        server.mockEndpoint().get("/orders/id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
-
-        const response = await client.orders.getOrderById({
-            id: "id",
-        });
-        expect(response).toEqual({
-            id: "id",
-            customerId: "customerId",
-            billingCustomerId: "billingCustomerId",
-            billingContactIds: ["billingContactIds"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-            endDate: "2024-01-15T09:30:00Z",
-            name: "name",
-            startDate: "2024-01-15T09:30:00Z",
-            subscriptionTerms: 1,
-            billedAmountNoTax: 1.1,
-            billedTax: 1.1,
-            estimatedTax: 1.1,
-            orderAmount: 1.1,
-            pendingBillingAmount: 1.1,
-            totalAmount: 1.1,
-            totalBilledAmount: 1.1,
-            creationState: "draft",
-            paymentTerms: "paymentTerms",
-            number: 1.1,
-            metadata: {
-                key: "value",
-            },
-            showPaymentLink: true,
-            showBankDetails: true,
-            autoPostInvoices: true,
-            autoSendBillingEmails: true,
-            autoSendPaymentEmails: true,
-            version: 1,
-            billingFrequencyOverridden: true,
-            billingFrequencyOverride: {
-                frequency: "monthly",
-                customMonths: 1,
-            },
-            purchaseOrderReference: "purchaseOrderReference",
-        });
-    });
-
-    test("getOrderById (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/id").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+        server.mockEndpoint().get("/orders").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.getOrderById({
-                id: "id",
-            });
+            return await client.orders.list();
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("getOrderById (3)", async () => {
+    test("list (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/id").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.orders.getOrderById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("getOrderById (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/id").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.orders.getOrderById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("updateOrderById (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
         const rawResponseBody = {
-            id: "id",
-            customerId: "customerId",
-            billingCustomerId: "billingCustomerId",
-            billingContactIds: ["billingContactIds"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-            endDate: "2024-01-15T09:30:00Z",
-            name: "name",
-            startDate: "2024-01-15T09:30:00Z",
-            subscriptionTerms: 1,
-            billedAmountNoTax: 1.1,
-            billedTax: 1.1,
-            estimatedTax: 1.1,
-            orderAmount: 1.1,
-            pendingBillingAmount: 1.1,
-            totalAmount: 1.1,
-            totalBilledAmount: 1.1,
-            creationState: "draft",
-            paymentTerms: "paymentTerms",
-            number: 1.1,
-            metadata: { key: "value" },
-            showPaymentLink: true,
-            showBankDetails: true,
-            autoPostInvoices: true,
-            autoSendBillingEmails: true,
-            autoSendPaymentEmails: true,
-            version: 1,
-            billingFrequencyOverridden: true,
-            billingFrequencyOverride: { frequency: "monthly", customMonths: 1 },
-            purchaseOrderReference: "purchaseOrderReference",
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        server
-            .mockEndpoint()
-            .put("/orders/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.orders.updateOrderById({
-            id: "id",
-        });
-        expect(response).toEqual({
-            id: "id",
-            customerId: "customerId",
-            billingCustomerId: "billingCustomerId",
-            billingContactIds: ["billingContactIds"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-            endDate: "2024-01-15T09:30:00Z",
-            name: "name",
-            startDate: "2024-01-15T09:30:00Z",
-            subscriptionTerms: 1,
-            billedAmountNoTax: 1.1,
-            billedTax: 1.1,
-            estimatedTax: 1.1,
-            orderAmount: 1.1,
-            pendingBillingAmount: 1.1,
-            totalAmount: 1.1,
-            totalBilledAmount: 1.1,
-            creationState: "draft",
-            paymentTerms: "paymentTerms",
-            number: 1.1,
-            metadata: {
-                key: "value",
-            },
-            showPaymentLink: true,
-            showBankDetails: true,
-            autoPostInvoices: true,
-            autoSendBillingEmails: true,
-            autoSendPaymentEmails: true,
-            version: 1,
-            billingFrequencyOverridden: true,
-            billingFrequencyOverride: {
-                frequency: "monthly",
-                customMonths: 1,
-            },
-            purchaseOrderReference: "purchaseOrderReference",
-        });
-    });
-
-    test("updateOrderById (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/orders/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
+        server.mockEndpoint().get("/orders").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.updateOrderById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
+            return await client.orders.list();
+        }).rejects.toThrow(Paid.TooManyRequestsError);
     });
 
-    test("updateOrderById (3)", async () => {
+    test("list (6)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/orders/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.updateOrderById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("updateOrderById (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/orders/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.updateOrderById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("updateOrderById (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/orders/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.updateOrderById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("deleteOrderById (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = {};
-        server.mockEndpoint().delete("/orders/id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
-
-        const response = await client.orders.deleteOrderById({
-            id: "id",
-        });
-        expect(response).toEqual({});
-    });
-
-    test("deleteOrderById (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().delete("/orders/id").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.orders.deleteOrderById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("deleteOrderById (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().delete("/orders/id").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.orders.deleteOrderById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("deleteOrderById (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().delete("/orders/id").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.orders.deleteOrderById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("activateOrderById (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            id: "id",
-            customerId: "customerId",
-            billingCustomerId: "billingCustomerId",
-            billingContactIds: ["billingContactIds"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-            endDate: "2024-01-15T09:30:00Z",
-            name: "name",
-            startDate: "2024-01-15T09:30:00Z",
-            subscriptionTerms: 1,
-            billedAmountNoTax: 1.1,
-            billedTax: 1.1,
-            estimatedTax: 1.1,
-            orderAmount: 1.1,
-            pendingBillingAmount: 1.1,
-            totalAmount: 1.1,
-            totalBilledAmount: 1.1,
-            creationState: "draft",
-            paymentTerms: "paymentTerms",
-            number: 1.1,
-            metadata: { key: "value" },
-            showPaymentLink: true,
-            showBankDetails: true,
-            autoPostInvoices: true,
-            autoSendBillingEmails: true,
-            autoSendPaymentEmails: true,
-            version: 1,
-            billingFrequencyOverridden: true,
-            billingFrequencyOverride: { frequency: "monthly", customMonths: 1 },
-            purchaseOrderReference: "purchaseOrderReference",
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        server
-            .mockEndpoint()
-            .post("/orders/id/activate")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.orders.activateOrderById({
-            id: "id",
-        });
-        expect(response).toEqual({
-            id: "id",
-            customerId: "customerId",
-            billingCustomerId: "billingCustomerId",
-            billingContactIds: ["billingContactIds"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-            endDate: "2024-01-15T09:30:00Z",
-            name: "name",
-            startDate: "2024-01-15T09:30:00Z",
-            subscriptionTerms: 1,
-            billedAmountNoTax: 1.1,
-            billedTax: 1.1,
-            estimatedTax: 1.1,
-            orderAmount: 1.1,
-            pendingBillingAmount: 1.1,
-            totalAmount: 1.1,
-            totalBilledAmount: 1.1,
-            creationState: "draft",
-            paymentTerms: "paymentTerms",
-            number: 1.1,
-            metadata: {
-                key: "value",
-            },
-            showPaymentLink: true,
-            showBankDetails: true,
-            autoPostInvoices: true,
-            autoSendBillingEmails: true,
-            autoSendPaymentEmails: true,
-            version: 1,
-            billingFrequencyOverridden: true,
-            billingFrequencyOverride: {
-                frequency: "monthly",
-                customMonths: 1,
-            },
-            purchaseOrderReference: "purchaseOrderReference",
-        });
-    });
-
-    test("activateOrderById (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/id/activate")
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
+        server.mockEndpoint().get("/orders").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.activateOrderById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
-    });
-
-    test("activateOrderById (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/id/activate")
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.activateOrderById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("activateOrderById (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/id/activate")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.activateOrderById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("activateOrderById (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/id/activate")
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.activateOrderById({
-                id: "id",
-            });
+            return await client.orders.list();
         }).rejects.toThrow(Paid.InternalServerError);
     });
 
-    test("getOrderLines (1)", async () => {
+    test("list (7)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            data: [
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/orders").respondWith().statusCode(503).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.orders.list();
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
+    });
+
+    test("retrieve (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            id: "ord_5Kp2Wz",
+            object: "order",
+            createdAt: "2024-01-15T09:30:00Z",
+            activatedAt: "2024-01-15T09:30:00Z",
+            billingContacts: ["billingContacts"],
+            billingCycle: { interval: "month", intervalCount: 1, anchorDay: 1 },
+            billTo: "cus_9Aa2Bc",
+            currency: "usd",
+            customer: "cus_9Aa2Bc",
+            endsAt: "2028-01-01T00:00:00Z",
+            externalId: "sf-opp-0061x00000AbCdE",
+            invoiceSettings: {
+                autoFinalize: true,
+                autoSend: true,
+                includePaymentInstructions: true,
+                includePaymentLink: true,
+                includeVirtualBankAccount: true,
+                sendPaymentConfirmations: true,
+            },
+            lines: [
                 {
-                    id: "id",
-                    productId: "productId",
+                    type: "price",
+                    id: "ordl_3Hq8Ta",
+                    object: "orderLine",
+                    charged: { chargedAt: "2024-01-15T09:30:00Z", invoice: "invoice" },
+                    displayName: "displayName",
+                    endedByAmendment: "endedByAmendment",
+                    endsAt: "2024-01-15T09:30:00Z",
+                    invoice: "now",
                     name: "name",
-                    description: "description",
-                    startDate: "2024-01-15T09:30:00Z",
-                    endDate: "2024-01-15T09:30:00Z",
-                    lineType: "STANDARD",
+                    price: { price: "price" },
+                    startsAt: "2024-01-15T09:30:00Z",
                 },
             ],
-            pagination: { limit: 1, offset: 1, total: 1, hasMore: true },
+            livemode: true,
+            metadata: { crmId: "0015g00000XyZ" },
+            name: "Halberd 2027",
+            negotiatedPricing: [
+                {
+                    type: "contractedPrice",
+                    addedByAmendment: "addedByAmendment",
+                    contractedPrice: { pricing: { type: "perUnit", perUnit: { unitAmount: "375", per: "1000000" } } },
+                    displayName: "Volume discount",
+                    endedByAmendment: "endedByAmendment",
+                    endsAt: "2024-01-15T09:30:00Z",
+                    key: "volume",
+                    reportAs: "discount",
+                    source: { type: "manual" },
+                    startsAt: "2027-01-01T00:00:00Z",
+                    target: { type: "rate", rate: { rate: "large_model", rateCard: "lumen_api" } },
+                    stacking: "mostSpecific",
+                },
+            ],
+            purchaseOrderNumber: "PO-88213",
+            startsAt: "2027-01-01T00:00:00Z",
+            status: "draft",
+            updatedAt: "2024-01-15T09:30:00Z",
+            version: 1,
+            paymentTerms: "dueOnReceipt",
         };
-        server.mockEndpoint().get("/orders/id/lines").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+        server.mockEndpoint().get("/orders/order").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
 
-        const response = await client.orders.getOrderLines({
-            id: "id",
+        const response = await client.orders.retrieve({
+            order: "order",
         });
         expect(response).toEqual({
-            data: [
-                {
-                    id: "id",
-                    productId: "productId",
-                    name: "name",
-                    description: "description",
-                    startDate: "2024-01-15T09:30:00Z",
-                    endDate: "2024-01-15T09:30:00Z",
-                    lineType: "STANDARD",
-                },
-            ],
-            pagination: {
-                limit: 1,
-                offset: 1,
-                total: 1,
-                hasMore: true,
+            id: "ord_5Kp2Wz",
+            object: "order",
+            createdAt: "2024-01-15T09:30:00Z",
+            activatedAt: "2024-01-15T09:30:00Z",
+            billingContacts: ["billingContacts"],
+            billingCycle: {
+                interval: "month",
+                intervalCount: 1,
+                anchorDay: 1,
             },
-        });
-    });
-
-    test("getOrderLines (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/id/lines").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.orders.getOrderLines({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("getOrderLines (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/id/lines").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.orders.getOrderLines({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("getOrderLines (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/id/lines").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.orders.getOrderLines({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("listOrderSeats (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = {
-            data: [
+            billTo: "cus_9Aa2Bc",
+            currency: "usd",
+            customer: "cus_9Aa2Bc",
+            endsAt: "2028-01-01T00:00:00Z",
+            externalId: "sf-opp-0061x00000AbCdE",
+            invoiceSettings: {
+                autoFinalize: true,
+                autoSend: true,
+                includePaymentInstructions: true,
+                includePaymentLink: true,
+                includeVirtualBankAccount: true,
+                sendPaymentConfirmations: true,
+            },
+            lines: [
                 {
-                    id: "id",
-                    orderId: "orderId",
-                    productExternalId: "productExternalId",
-                    status: "assigned",
-                    assignee: { id: "id", externalId: "externalId", email: null },
-                    createdAt: "2024-01-15T09:30:00Z",
-                    updatedAt: "2024-01-15T09:30:00Z",
-                },
-            ],
-            pagination: { limit: 1, offset: 1, total: 1, hasMore: true },
-        };
-        server.mockEndpoint().get("/orders/id/seats").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
-
-        const response = await client.orders.listOrderSeats({
-            id: "id",
-        });
-        expect(response).toEqual({
-            data: [
-                {
-                    id: "id",
-                    orderId: "orderId",
-                    productExternalId: "productExternalId",
-                    status: "assigned",
-                    assignee: {
-                        id: "id",
-                        externalId: "externalId",
-                        email: null,
+                    type: "price",
+                    id: "ordl_3Hq8Ta",
+                    object: "orderLine",
+                    charged: {
+                        chargedAt: "2024-01-15T09:30:00Z",
+                        invoice: "invoice",
                     },
-                    createdAt: "2024-01-15T09:30:00Z",
-                    updatedAt: "2024-01-15T09:30:00Z",
+                    displayName: "displayName",
+                    endedByAmendment: "endedByAmendment",
+                    endsAt: "2024-01-15T09:30:00Z",
+                    invoice: "now",
+                    name: "name",
+                    price: {
+                        price: "price",
+                    },
+                    startsAt: "2024-01-15T09:30:00Z",
                 },
             ],
-            pagination: {
-                limit: 1,
-                offset: 1,
-                total: 1,
-                hasMore: true,
+            livemode: true,
+            metadata: {
+                crmId: "0015g00000XyZ",
             },
+            name: "Halberd 2027",
+            negotiatedPricing: [
+                {
+                    type: "contractedPrice",
+                    addedByAmendment: "addedByAmendment",
+                    contractedPrice: {
+                        pricing: {
+                            type: "perUnit",
+                            perUnit: {
+                                unitAmount: "375",
+                                per: "1000000",
+                            },
+                        },
+                    },
+                    displayName: "Volume discount",
+                    endedByAmendment: "endedByAmendment",
+                    endsAt: "2024-01-15T09:30:00Z",
+                    key: "volume",
+                    reportAs: "discount",
+                    source: {
+                        type: "manual",
+                    },
+                    startsAt: "2027-01-01T00:00:00Z",
+                    target: {
+                        type: "rate",
+                        rate: {
+                            rate: "large_model",
+                            rateCard: "lumen_api",
+                        },
+                    },
+                    stacking: "mostSpecific",
+                },
+            ],
+            purchaseOrderNumber: "PO-88213",
+            startsAt: "2027-01-01T00:00:00Z",
+            status: "draft",
+            updatedAt: "2024-01-15T09:30:00Z",
+            version: 1,
+            paymentTerms: "dueOnReceipt",
         });
     });
 
-    test("listOrderSeats (2)", async () => {
+    test("retrieve (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/id/seats").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/orders/order").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.listOrderSeats({
-                id: "id",
+            return await client.orders.retrieve({
+                order: "order",
             });
-        }).rejects.toThrow(Paid.BadRequestError);
+        }).rejects.toThrow(Paid.UnauthorizedError);
     });
 
-    test("listOrderSeats (3)", async () => {
+    test("retrieve (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/id/seats").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/orders/order").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.listOrderSeats({
-                id: "id",
+            return await client.orders.retrieve({
+                order: "order",
             });
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("listOrderSeats (4)", async () => {
+    test("retrieve (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/id/seats").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/orders/order").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.listOrderSeats({
-                id: "id",
+            return await client.orders.retrieve({
+                order: "order",
             });
         }).rejects.toThrow(Paid.NotFoundError);
     });
 
-    test("listOrderSeats (5)", async () => {
+    test("retrieve (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/orders/id/seats").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/orders/order").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.listOrderSeats({
-                id: "id",
+            return await client.orders.retrieve({
+                order: "order",
+            });
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("retrieve (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/orders/order").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.orders.retrieve({
+                order: "order",
             });
         }).rejects.toThrow(Paid.InternalServerError);
     });
 
-    test("updateOrderSeatAssignment (1)", async () => {
+    test("retrieve (7)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = {
-            id: "id",
-            orderId: "orderId",
-            productExternalId: "productExternalId",
-            status: "assigned",
-            assignee: { id: "id", externalId: "externalId", email: "email" },
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-        };
-        server
-            .mockEndpoint()
-            .put("/orders/id/seats/seatId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const response = await client.orders.updateOrderSeatAssignment({
-            id: "id",
-            seatId: "seatId",
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/orders/order").respondWith().statusCode(503).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.orders.retrieve({
+                order: "order",
+            });
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
+    });
+
+    test("delete (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { id: "id", deleted: true };
+        server.mockEndpoint().delete("/orders/order").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.orders.delete({
+            order: "order",
         });
         expect(response).toEqual({
             id: "id",
-            orderId: "orderId",
-            productExternalId: "productExternalId",
-            status: "assigned",
-            assignee: {
-                id: "id",
-                externalId: "externalId",
-                email: "email",
-            },
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
+            deleted: true,
         });
     });
 
-    test("updateOrderSeatAssignment (2)", async () => {
+    test("delete (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { userExternalId: null };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/orders/id/seats/seatId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().delete("/orders/order").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.updateOrderSeatAssignment({
-                id: "id",
-                seatId: "seatId",
-                userExternalId: null,
+            return await client.orders.delete({
+                order: "order",
             });
         }).rejects.toThrow(Paid.BadRequestError);
     });
 
-    test("updateOrderSeatAssignment (3)", async () => {
+    test("delete (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { userExternalId: null };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/orders/id/seats/seatId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().delete("/orders/order").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.updateOrderSeatAssignment({
-                id: "id",
-                seatId: "seatId",
-                userExternalId: null,
+            return await client.orders.delete({
+                order: "order",
+            });
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("delete (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().delete("/orders/order").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.orders.delete({
+                order: "order",
             });
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("updateOrderSeatAssignment (4)", async () => {
+    test("delete (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { userExternalId: null };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/orders/id/seats/seatId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().delete("/orders/order").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.updateOrderSeatAssignment({
-                id: "id",
-                seatId: "seatId",
-                userExternalId: null,
+            return await client.orders.delete({
+                order: "order",
             });
         }).rejects.toThrow(Paid.NotFoundError);
     });
 
-    test("updateOrderSeatAssignment (5)", async () => {
+    test("delete (6)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { userExternalId: null };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/orders/id/seats/seatId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(409)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().delete("/orders/order").respondWith().statusCode(409).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.updateOrderSeatAssignment({
-                id: "id",
-                seatId: "seatId",
-                userExternalId: null,
+            return await client.orders.delete({
+                order: "order",
             });
         }).rejects.toThrow(Paid.ConflictError);
     });
 
-    test("updateOrderSeatAssignment (6)", async () => {
+    test("delete (7)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { userExternalId: null };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/orders/id/seats/seatId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        await expect(async () => {
-            return await client.orders.updateOrderSeatAssignment({
-                id: "id",
-                seatId: "seatId",
-                userExternalId: null,
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("batchOrderSeatAssignments (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { assignments: [{ seatId: "seatId" }] };
         const rawResponseBody = {
-            data: [
-                {
-                    id: "id",
-                    orderId: "orderId",
-                    productExternalId: "productExternalId",
-                    status: "assigned",
-                    assignee: { id: "id", externalId: "externalId", email: null },
-                    createdAt: "2024-01-15T09:30:00Z",
-                    updatedAt: "2024-01-15T09:30:00Z",
-                },
-            ],
-        };
-        server
-            .mockEndpoint()
-            .post("/orders/id/seat-assignments")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.orders.batchOrderSeatAssignments({
-            id: "id",
-            assignments: [
-                {
-                    seatId: "seatId",
-                },
-            ],
-        });
-        expect(response).toEqual({
-            data: [
-                {
-                    id: "id",
-                    orderId: "orderId",
-                    productExternalId: "productExternalId",
-                    status: "assigned",
-                    assignee: {
-                        id: "id",
-                        externalId: "externalId",
-                        email: null,
-                    },
-                    createdAt: "2024-01-15T09:30:00Z",
-                    updatedAt: "2024-01-15T09:30:00Z",
-                },
-            ],
-        });
-    });
-
-    test("batchOrderSeatAssignments (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            assignments: [
-                { seatId: "x", userExternalId: null },
-                { seatId: "x", userExternalId: null },
-            ],
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/id/seat-assignments")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.batchOrderSeatAssignments({
-                id: "id",
-                assignments: [
-                    {
-                        seatId: "x",
-                        userExternalId: null,
-                    },
-                    {
-                        seatId: "x",
-                        userExternalId: null,
-                    },
-                ],
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
-    });
-
-    test("batchOrderSeatAssignments (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            assignments: [
-                { seatId: "x", userExternalId: null },
-                { seatId: "x", userExternalId: null },
-            ],
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/id/seat-assignments")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.batchOrderSeatAssignments({
-                id: "id",
-                assignments: [
-                    {
-                        seatId: "x",
-                        userExternalId: null,
-                    },
-                    {
-                        seatId: "x",
-                        userExternalId: null,
-                    },
-                ],
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("batchOrderSeatAssignments (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            assignments: [
-                { seatId: "x", userExternalId: null },
-                { seatId: "x", userExternalId: null },
-            ],
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/id/seat-assignments")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.batchOrderSeatAssignments({
-                id: "id",
-                assignments: [
-                    {
-                        seatId: "x",
-                        userExternalId: null,
-                    },
-                    {
-                        seatId: "x",
-                        userExternalId: null,
-                    },
-                ],
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("batchOrderSeatAssignments (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            assignments: [
-                { seatId: "x", userExternalId: null },
-                { seatId: "x", userExternalId: null },
-            ],
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/id/seat-assignments")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(409)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.batchOrderSeatAssignments({
-                id: "id",
-                assignments: [
-                    {
-                        seatId: "x",
-                        userExternalId: null,
-                    },
-                    {
-                        seatId: "x",
-                        userExternalId: null,
-                    },
-                ],
-            });
-        }).rejects.toThrow(Paid.ConflictError);
-    });
-
-    test("batchOrderSeatAssignments (6)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            assignments: [
-                { seatId: "x", userExternalId: null },
-                { seatId: "x", userExternalId: null },
-            ],
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/id/seat-assignments")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.batchOrderSeatAssignments({
-                id: "id",
-                assignments: [
-                    {
-                        seatId: "x",
-                        userExternalId: null,
-                    },
-                    {
-                        seatId: "x",
-                        userExternalId: null,
-                    },
-                ],
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("upsertOrderByExternalId (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            externalReference: { source: "standard", metadata: { crmDealId: "deal_88213", crmAccountId: "acct_4410" } },
-            customer: {
-                externalId: "acct_4410",
-                name: "Northwind Logistics",
-                email: "billing@northwind.example",
-                billingAddress: {
-                    line1: "200 Harbor Way",
-                    city: "Seattle",
-                    state: "WA",
-                    zipCode: "98101",
-                    country: "US",
-                },
-            },
-            order: {
-                externalId: "deal_88213",
-                name: "Northwind Logistics - Growth plan",
-                currency: "USD",
-                startDate: "2026-10-01T00:00:00.000Z",
-                lines: [
-                    {
-                        externalId: "deal_88213_platform",
-                        startDate: "2026-10-01T00:00:00.000Z",
-                        product: {
-                            externalId: "growth_plan",
-                            name: "Growth plan",
-                            attributes: [
-                                {
-                                    name: "Platform fee",
-                                    pricing: {
-                                        chargeType: "recurring",
-                                        pricingModel: "perUnit",
-                                        billingFrequency: "monthly",
-                                        billingType: "advance",
-                                        pricePoints: { currency: "USD", unitPrice: 49900 },
-                                    },
-                                },
-                            ],
-                        },
-                    },
-                    {
-                        externalId: "deal_88213_launch_discount",
-                        lineType: "CREDIT",
-                        startDate: "2026-10-01T00:00:00.000Z",
-                        endDate: "2027-01-01T00:00:00.000Z",
-                        product: {
-                            externalId: "launch_discount",
-                            name: "Launch discount",
-                            attributes: [
-                                {
-                                    name: "Launch discount",
-                                    pricing: {
-                                        chargeType: "recurring",
-                                        pricingModel: "perUnit",
-                                        billingFrequency: "monthly",
-                                        billingType: "advance",
-                                        pricePoints: { currency: "USD", unitPrice: 10000 },
-                                    },
-                                },
-                            ],
-                        },
-                    },
-                ],
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
             },
         };
+        server.mockEndpoint().delete("/orders/order").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.orders.delete({
+                order: "order",
+            });
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("delete (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
         const rawResponseBody = {
-            status: "created",
-            createdAt: "2026-09-30T14:05:12.000Z",
-            customer: { id: "cus_7Qm2Lx9Pa", provisionStatus: "created", createdAt: "2026-09-30T14:05:12.000Z" },
-            order: {
-                id: "ord_3Vk8Ht1Zc",
-                provisionStatus: "created",
-                createdAt: "2026-09-30T14:05:12.000Z",
-                lines: [
-                    {
-                        id: "ordl_5Nw4Rb2Ye",
-                        externalId: "deal_88213_platform",
-                        provisionStatus: "created",
-                        createdAt: "2026-09-30T14:05:12.000Z",
-                        lineType: "STANDARD",
-                    },
-                    {
-                        id: "ordl_8Jp6Ts3Qd",
-                        externalId: "deal_88213_launch_discount",
-                        provisionStatus: "created",
-                        createdAt: "2026-09-30T14:05:12.000Z",
-                        lineType: "CREDIT",
-                    },
-                ],
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
             },
         };
-        server
-            .mockEndpoint()
-            .post("/provision/")
-            .header("idempotency-key", "deal_88213-2026-09-30T14:05:00Z")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.orders.upsertOrderByExternalId({
-            "idempotency-key": "deal_88213-2026-09-30T14:05:00Z",
-            externalReference: {
-                source: "standard",
-                metadata: {
-                    crmDealId: "deal_88213",
-                    crmAccountId: "acct_4410",
-                },
-            },
-            customer: {
-                externalId: "acct_4410",
-                name: "Northwind Logistics",
-                email: "billing@northwind.example",
-                billingAddress: {
-                    line1: "200 Harbor Way",
-                    city: "Seattle",
-                    state: "WA",
-                    zipCode: "98101",
-                    country: "US",
-                },
-            },
-            order: {
-                externalId: "deal_88213",
-                name: "Northwind Logistics - Growth plan",
-                currency: "USD",
-                startDate: "2026-10-01T00:00:00.000Z",
-                lines: [
-                    {
-                        externalId: "deal_88213_platform",
-                        startDate: "2026-10-01T00:00:00.000Z",
-                        product: {
-                            externalId: "growth_plan",
-                            name: "Growth plan",
-                            attributes: [
-                                {
-                                    name: "Platform fee",
-                                    pricing: {
-                                        chargeType: "recurring",
-                                        pricingModel: "perUnit",
-                                        billingFrequency: "monthly",
-                                        billingType: "advance",
-                                        pricePoints: {
-                                            currency: "USD",
-                                            unitPrice: 49900,
-                                        },
-                                    },
-                                },
-                            ],
-                        },
-                    },
-                    {
-                        externalId: "deal_88213_launch_discount",
-                        lineType: "CREDIT",
-                        startDate: "2026-10-01T00:00:00.000Z",
-                        endDate: "2027-01-01T00:00:00.000Z",
-                        product: {
-                            externalId: "launch_discount",
-                            name: "Launch discount",
-                            attributes: [
-                                {
-                                    name: "Launch discount",
-                                    pricing: {
-                                        chargeType: "recurring",
-                                        pricingModel: "perUnit",
-                                        billingFrequency: "monthly",
-                                        billingType: "advance",
-                                        pricePoints: {
-                                            currency: "USD",
-                                            unitPrice: 10000,
-                                        },
-                                    },
-                                },
-                            ],
-                        },
-                    },
-                ],
-            },
-        });
-        expect(response).toEqual({
-            status: "created",
-            createdAt: "2026-09-30T14:05:12.000Z",
-            customer: {
-                id: "cus_7Qm2Lx9Pa",
-                provisionStatus: "created",
-                createdAt: "2026-09-30T14:05:12.000Z",
-            },
-            order: {
-                id: "ord_3Vk8Ht1Zc",
-                provisionStatus: "created",
-                createdAt: "2026-09-30T14:05:12.000Z",
-                lines: [
-                    {
-                        id: "ordl_5Nw4Rb2Ye",
-                        externalId: "deal_88213_platform",
-                        provisionStatus: "created",
-                        createdAt: "2026-09-30T14:05:12.000Z",
-                        lineType: "STANDARD",
-                    },
-                    {
-                        id: "ordl_8Jp6Ts3Qd",
-                        externalId: "deal_88213_launch_discount",
-                        provisionStatus: "created",
-                        createdAt: "2026-09-30T14:05:12.000Z",
-                        lineType: "CREDIT",
-                    },
-                ],
-            },
-        });
-    });
-
-    test("upsertOrderByExternalId (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            externalReference: { source: "salesforce" },
-            customer: { name: "name", externalId: "externalId" },
-            order: {
-                currency: "currency",
-                startDate: "2024-01-15T09:30:00Z",
-                externalId: "externalId",
-                lines: [
-                    {
-                        product: { name: "name", externalId: "externalId" },
-                        startDate: "2024-01-15T09:30:00Z",
-                        externalId: "externalId",
-                    },
-                    {
-                        product: { name: "name", externalId: "externalId" },
-                        startDate: "2024-01-15T09:30:00Z",
-                        externalId: "externalId",
-                    },
-                ],
-            },
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/provision/")
-            .header("idempotency-key", "idempotencyKey")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
+        server.mockEndpoint().delete("/orders/order").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.orders.upsertOrderByExternalId({
-                "idempotency-key": "idempotencyKey",
-                externalReference: {
-                    source: "salesforce",
-                },
-                customer: {
-                    name: "name",
-                    externalId: "externalId",
-                },
-                order: {
-                    currency: "currency",
-                    startDate: "2024-01-15T09:30:00Z",
-                    externalId: "externalId",
-                    lines: [
-                        {
-                            product: {
-                                name: "name",
-                                externalId: "externalId",
-                            },
-                            startDate: "2024-01-15T09:30:00Z",
-                            externalId: "externalId",
-                        },
-                        {
-                            product: {
-                                name: "name",
-                                externalId: "externalId",
-                            },
-                            startDate: "2024-01-15T09:30:00Z",
-                            externalId: "externalId",
-                        },
-                    ],
-                },
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
-    });
-
-    test("upsertOrderByExternalId (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            externalReference: { source: "salesforce" },
-            customer: { name: "name", externalId: "externalId" },
-            order: {
-                currency: "currency",
-                startDate: "2024-01-15T09:30:00Z",
-                externalId: "externalId",
-                lines: [
-                    {
-                        product: { name: "name", externalId: "externalId" },
-                        startDate: "2024-01-15T09:30:00Z",
-                        externalId: "externalId",
-                    },
-                    {
-                        product: { name: "name", externalId: "externalId" },
-                        startDate: "2024-01-15T09:30:00Z",
-                        externalId: "externalId",
-                    },
-                ],
-            },
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/provision/")
-            .header("idempotency-key", "idempotencyKey")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.upsertOrderByExternalId({
-                "idempotency-key": "idempotencyKey",
-                externalReference: {
-                    source: "salesforce",
-                },
-                customer: {
-                    name: "name",
-                    externalId: "externalId",
-                },
-                order: {
-                    currency: "currency",
-                    startDate: "2024-01-15T09:30:00Z",
-                    externalId: "externalId",
-                    lines: [
-                        {
-                            product: {
-                                name: "name",
-                                externalId: "externalId",
-                            },
-                            startDate: "2024-01-15T09:30:00Z",
-                            externalId: "externalId",
-                        },
-                        {
-                            product: {
-                                name: "name",
-                                externalId: "externalId",
-                            },
-                            startDate: "2024-01-15T09:30:00Z",
-                            externalId: "externalId",
-                        },
-                    ],
-                },
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("upsertOrderByExternalId (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            externalReference: { source: "salesforce" },
-            customer: { name: "name", externalId: "externalId" },
-            order: {
-                currency: "currency",
-                startDate: "2024-01-15T09:30:00Z",
-                externalId: "externalId",
-                lines: [
-                    {
-                        product: { name: "name", externalId: "externalId" },
-                        startDate: "2024-01-15T09:30:00Z",
-                        externalId: "externalId",
-                    },
-                    {
-                        product: { name: "name", externalId: "externalId" },
-                        startDate: "2024-01-15T09:30:00Z",
-                        externalId: "externalId",
-                    },
-                ],
-            },
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/provision/")
-            .header("idempotency-key", "idempotencyKey")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(409)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.upsertOrderByExternalId({
-                "idempotency-key": "idempotencyKey",
-                externalReference: {
-                    source: "salesforce",
-                },
-                customer: {
-                    name: "name",
-                    externalId: "externalId",
-                },
-                order: {
-                    currency: "currency",
-                    startDate: "2024-01-15T09:30:00Z",
-                    externalId: "externalId",
-                    lines: [
-                        {
-                            product: {
-                                name: "name",
-                                externalId: "externalId",
-                            },
-                            startDate: "2024-01-15T09:30:00Z",
-                            externalId: "externalId",
-                        },
-                        {
-                            product: {
-                                name: "name",
-                                externalId: "externalId",
-                            },
-                            startDate: "2024-01-15T09:30:00Z",
-                            externalId: "externalId",
-                        },
-                    ],
-                },
-            });
-        }).rejects.toThrow(Paid.ConflictError);
-    });
-
-    test("upsertOrderByExternalId (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            externalReference: { source: "salesforce" },
-            customer: { name: "name", externalId: "externalId" },
-            order: {
-                currency: "currency",
-                startDate: "2024-01-15T09:30:00Z",
-                externalId: "externalId",
-                lines: [
-                    {
-                        product: { name: "name", externalId: "externalId" },
-                        startDate: "2024-01-15T09:30:00Z",
-                        externalId: "externalId",
-                    },
-                    {
-                        product: { name: "name", externalId: "externalId" },
-                        startDate: "2024-01-15T09:30:00Z",
-                        externalId: "externalId",
-                    },
-                ],
-            },
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/provision/")
-            .header("idempotency-key", "idempotencyKey")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.orders.upsertOrderByExternalId({
-                "idempotency-key": "idempotencyKey",
-                externalReference: {
-                    source: "salesforce",
-                },
-                customer: {
-                    name: "name",
-                    externalId: "externalId",
-                },
-                order: {
-                    currency: "currency",
-                    startDate: "2024-01-15T09:30:00Z",
-                    externalId: "externalId",
-                    lines: [
-                        {
-                            product: {
-                                name: "name",
-                                externalId: "externalId",
-                            },
-                            startDate: "2024-01-15T09:30:00Z",
-                            externalId: "externalId",
-                        },
-                        {
-                            product: {
-                                name: "name",
-                                externalId: "externalId",
-                            },
-                            startDate: "2024-01-15T09:30:00Z",
-                            externalId: "externalId",
-                        },
-                    ],
-                },
+            return await client.orders.delete({
+                order: "order",
             });
         }).rejects.toThrow(Paid.InternalServerError);
+    });
+
+    test("delete (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().delete("/orders/order").respondWith().statusCode(503).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.orders.delete({
+                order: "order",
+            });
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
     });
 });

@@ -7,18 +7,20 @@ import type * as Paid from "../../../../index.js";
  *     {}
  */
 export interface ListCustomersRequest {
-    limit?: number;
-    offset?: number;
-    /** Search by customer name (case-insensitive, matches anywhere in the name). */
-    name?: string;
-    /** Filter by customer status. churned: customers marked as churned. active: everyone else. */
-    status?: Paid.ListCustomersRequestStatus;
-    /** Filter by creation state: draft or active. */
-    creationState?: Paid.ListCustomersRequestCreationState;
-    /** Only customers created on or after this date. Accepts an ISO 8601 date or date-time. Date-only values (e.g. 2026-06-30) are treated as UTC; date-times without an explicit timezone offset are ambiguous, so include one (e.g. 2026-06-30T00:00:00-05:00) when precision matters. */
-    createdAtFrom?: string;
-    /** Only customers created on or before this date. Accepts an ISO 8601 date or date-time. Date-only values (e.g. 2026-06-30) are treated as UTC; date-times without an explicit timezone offset are ambiguous, so include one (e.g. 2026-06-30T00:00:00-05:00) when precision matters. */
-    createdAtTo?: string;
-    /** Filter by your external customer ID (exact match). */
+    /** The `nextCursor` of the previous page. Omit it for the first page. */
+    cursor?: string;
+    /** Only customers with this email, ignoring case. */
+    email?: string;
+    /** References to return as full objects instead of IDs. Repeat it for several, up to 4. A reference that cannot be read with this key stays an ID. */
+    expand?: Paid.ListCustomersRequestExpandItem | Paid.ListCustomersRequestExpandItem[];
+    /** Only the customer with this external ID, ignoring case. */
     externalId?: string;
+    /** Pass `true` to include archived objects. */
+    includeArchived?: Paid.ListCustomersRequestIncludeArchived;
+    /** How many objects to return, 1 to 100. Defaults to 10. */
+    limit?: number;
+    /** Only the direct children of this customer, by `cus_` ID, `externalId` or alias. */
+    parent?: string;
+    /** Only customers in this segment, by key or `seg_` ID. */
+    segment?: string;
 }

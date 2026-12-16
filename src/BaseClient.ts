@@ -8,6 +8,10 @@ export interface BaseClientOptions {
     /** Specify a custom URL to connect the client to. */
     baseUrl?: core.Supplier<string>;
     token: core.Supplier<core.BearerToken>;
+    /** Override the Paid-Beta header */
+    beta?: core.Supplier<string | undefined>;
+    /** Override the Paid-Version header */
+    version?: core.Supplier<string | undefined>;
     /** Additional headers to include in requests. */
     headers?: Record<string, string | core.Supplier<string | null | undefined> | null | undefined>;
     /** The default maximum time to wait for a response in seconds. */
@@ -23,8 +27,16 @@ export interface BaseRequestOptions {
     maxRetries?: number;
     /** A hook to abort the request. */
     abortSignal?: AbortSignal;
+    /** Override the Paid-Beta header */
+    beta?: string | undefined;
+    /** Override the Paid-Version header */
+    version?: string | undefined;
     /** Additional query string parameters to include in the request. */
     queryParams?: Record<string, unknown>;
     /** Additional headers to include in the request. */
     headers?: Record<string, string | core.Supplier<string | null | undefined> | null | undefined>;
+}
+
+export interface BaseIdempotentRequestOptions {
+    idempotencyKey?: string | undefined;
 }

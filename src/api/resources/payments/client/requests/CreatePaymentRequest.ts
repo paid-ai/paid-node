@@ -5,24 +5,39 @@ import type * as Paid from "../../../../index.js";
 /**
  * @example
  *     {
- *         amount: 15000,
- *         currency: "USD",
- *         paymentType: "creditCard"
+ *         amount: 1800000,
+ *         currency: "usd",
+ *         customer: "cus_W4bT3c",
+ *         paymentMethodType: "card"
  *     }
  */
 export interface CreatePaymentRequest {
-    /** Paid customer ID the payment belongs to. */
-    customerId?: string;
-    /** Your external customer ID the payment belongs to. */
-    externalCustomerId?: string;
-    /** Payment amount in cents (minor currency units). */
+    /** What was paid, in minor units of `currency`. */
     amount: number;
-    /** Three-letter ISO 4217 currency code. Lowercase is accepted and stored upper-cased. */
+    /** Lowercase ISO 4217 currency code, e.g. `usd`. One of your account's active currencies, or one the customer has an unpaid invoice in (finalized or written off, unpaid or partly paid), even if it is inactive or no longer on your account's list. The invoices of every customer under the same top-level parent count, as they do for `allocations`. */
     currency: string;
-    /** When the payment was made (ISO 8601). Defaults to the current time. */
-    paymentDate?: string;
-    paymentType: Paid.PaymentType;
-    status?: Paid.PaymentCreateStatus;
-    /** Key-value metadata stored on the payment. */
-    metadata?: Record<string, unknown>;
+    /** The customer who paid: its `cus_` ID, your `externalId`, or one of its aliases. */
+    customer: string;
+    /** How the money moved, in the same values as a payment method's `type` (`card`, `bankTransfer`; an ACH credit and a wire are both `bankTransfer`), plus `check`, `cash` and `other`, which only recorded payments have. Expect new values. */
+    paymentMethodType: CreatePaymentRequest.PaymentMethodType;
+    /** Invoices to apply the payment to, up to 50, in order. All or nothing: if one is refused, nothing is recorded. */
+    allocations?: Paid.PaymentAllocationInput[];
+    /** String key-value pairs of your own, up to 500 characters per value. Always updatable. */
+    metadata?: Record<string, string>;
+    /** When the money arrived. Defaults to now; can't be in the future. */
+    receivedAt?: string;
+    /** A check number, wire reference or remittance note, up to 255 characters. */
+    reference?: string;
+}
+
+export namespace CreatePaymentRequest {
+    /** How the money moved, in the same values as a payment method's `type` (`card`, `bankTransfer`; an ACH credit and a wire are both `bankTransfer`), plus `check`, `cash` and `other`, which only recorded payments have. Expect new values. */
+    export const PaymentMethodType = {
+        Card: "card",
+        BankTransfer: "bankTransfer",
+        Check: "check",
+        Cash: "cash",
+        Other: "other",
+    } as const;
+    export type PaymentMethodType = (typeof PaymentMethodType)[keyof typeof PaymentMethodType];
 }

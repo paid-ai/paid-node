@@ -5,19 +5,43 @@ import type * as Paid from "../../../../index.js";
 /**
  * @example
  *     {
- *         name: "name"
+ *         name: "Northwind Traders"
  *     }
  */
 export interface CreateCustomerRequest {
+    /** Display name, shown on invoices and value receipts. */
     name: string;
+    address?: Paid.AddressInput | null;
+    /** The customer's preferred currency, as a lowercase ISO 4217 code: any currency Paid supports (`currencies.list`). Used for customer-facing reporting, such as the totals in the customer portal, never to bill: each order names its own currency. Defaults to the account's default currency. */
+    currency?: string;
+    /** The customer's email of record: the buyer's email on e-invoices, the checkout prefill, and where payment receipts and value-rate verdicts are emailed. Paid doesn't send invoices to it: invoices go to the customer's contacts. */
+    email?: string | null;
+    /** Your ID for the customer, 1 to 255 characters. Unique on your account, ignoring letter case, together with every alias. Events and other resources can name the customer by it; prefer the `cus_` ID for long-lived integrations. */
+    externalId?: string;
+    /** Legal entity name for invoices, when it differs from `name`. */
     legalName?: string | null;
-    email?: string;
-    phone?: string;
-    website?: string;
-    externalId?: string | null;
-    billingAddress?: Paid.CustomerBillingAddressInput | null;
-    creationState?: Paid.CustomerCreationState;
-    vatNumber?: string | null;
-    metadata?: Record<string, unknown> | null;
-    defaultCurrency?: string;
+    /** String key-value pairs of your own, up to 500 characters per value. Always updatable. */
+    metadata?: Record<string, string>;
+    /** The customer this one belongs to, such as a subsidiary's group: its `cus_` ID, your `externalId` or one of its aliases, or null to remove it. One level only: a parent cannot have a parent. A child's new orders bill the parent unless `billTo` says otherwise. */
+    parent?: string | null;
+    /** The customer's phone number of record. */
+    phone?: string | null;
+    /** The segments the customer starts in, by key or `seg_` ID. A segment named twice counts once. At most 20 segments after that; each must exist and not be archived. */
+    segments?: string[];
+    /** `none`: taxed as usual. `exempt`: invoices carry no tax, and the tax provider is told the customer is exempt. `reverse`: reverse charge, for a business customer that accounts for VAT itself; the customer's VAT number is sent to the tax provider, which applies reverse charge where the rules allow, and the customer needs a VAT entry in `taxIds`. GST reverse charge is not supported yet. A change applies to invoices issued afterwards. More values may be added. */
+    taxExemptStatus?: CreateCustomerRequest.TaxExemptStatus;
+    /** Up to 5 tax IDs, shown on invoices. */
+    taxIds?: Paid.CustomerTaxId[];
+    /** The customer's website. */
+    website?: string | null;
+}
+
+export namespace CreateCustomerRequest {
+    /** `none`: taxed as usual. `exempt`: invoices carry no tax, and the tax provider is told the customer is exempt. `reverse`: reverse charge, for a business customer that accounts for VAT itself; the customer's VAT number is sent to the tax provider, which applies reverse charge where the rules allow, and the customer needs a VAT entry in `taxIds`. GST reverse charge is not supported yet. A change applies to invoices issued afterwards. More values may be added. */
+    export const TaxExemptStatus = {
+        None: "none",
+        Exempt: "exempt",
+        Reverse: "reverse",
+    } as const;
+    export type TaxExemptStatus = (typeof TaxExemptStatus)[keyof typeof TaxExemptStatus];
 }

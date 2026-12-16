@@ -5,923 +5,315 @@ import { PaidClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
 describe("Products", () => {
-    test("listProducts (1)", async () => {
+    test("list (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
+            object: "list",
             data: [
                 {
-                    id: "id",
-                    name: "name",
-                    displayName: "displayName",
-                    description: "description",
+                    id: "prod_4Vn1Rq",
+                    object: "product",
                     createdAt: "2024-01-15T09:30:00Z",
-                    updatedAt: "2024-01-15T09:30:00Z",
                     active: true,
-                    productCode: "productCode",
-                    externalId: "externalId",
                     archivedAt: "2024-01-15T09:30:00Z",
-                    metadata: { key: "value" },
+                    description: "AI agent that resolves support tickets",
+                    displayName: "AI support agent",
+                    externalId: "chatbot",
+                    livemode: true,
+                    metadata: { team: "support" },
+                    name: "Support chatbot",
+                    productCode: "AI-SUPPORT-01",
+                    updatedAt: "2024-01-15T09:30:00Z",
                 },
             ],
-            pagination: { limit: 1, offset: 1, total: 1, hasMore: true },
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
         };
-        server.mockEndpoint().get("/products/").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+        server.mockEndpoint().get("/products").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
 
-        const response = await client.products.listProducts();
-        expect(response).toEqual({
+        const expected = {
+            object: "list",
             data: [
                 {
-                    id: "id",
-                    name: "name",
-                    displayName: "displayName",
-                    description: "description",
+                    id: "prod_4Vn1Rq",
+                    object: "product",
                     createdAt: "2024-01-15T09:30:00Z",
-                    updatedAt: "2024-01-15T09:30:00Z",
                     active: true,
-                    productCode: "productCode",
-                    externalId: "externalId",
                     archivedAt: "2024-01-15T09:30:00Z",
+                    description: "AI agent that resolves support tickets",
+                    displayName: "AI support agent",
+                    externalId: "chatbot",
+                    livemode: true,
                     metadata: {
-                        key: "value",
+                        team: "support",
                     },
+                    name: "Support chatbot",
+                    productCode: "AI-SUPPORT-01",
+                    updatedAt: "2024-01-15T09:30:00Z",
                 },
             ],
-            pagination: {
-                limit: 1,
-                offset: 1,
-                total: 1,
-                hasMore: true,
-            },
-        });
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
+        };
+        const page = await client.products.list();
+
+        expect(expected.data).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.data).toEqual(nextPage.data);
     });
 
-    test("listProducts (2)", async () => {
+    test("list (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/products/").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/products").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.products.listProducts();
+            return await client.products.list();
         }).rejects.toThrow(Paid.BadRequestError);
     });
 
-    test("listProducts (3)", async () => {
+    test("list (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/products/").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/products").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.products.listProducts();
+            return await client.products.list();
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("list (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/products").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.products.list();
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("listProducts (4)", async () => {
+    test("list (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/products/").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/products").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.products.listProducts();
+            return await client.products.list();
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("list (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/products").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.products.list();
         }).rejects.toThrow(Paid.InternalServerError);
     });
 
-    test("createProduct (1)", async () => {
+    test("retrieve (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { name: "name" };
-        const rawResponseBody = {
-            id: "id",
-            name: "name",
-            displayName: "displayName",
-            description: "description",
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-            active: true,
-            productCode: "productCode",
-            externalId: "externalId",
-            archivedAt: "2024-01-15T09:30:00Z",
-            metadata: { key: "value" },
-        };
-        server
-            .mockEndpoint()
-            .post("/products/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const response = await client.products.createProduct({
-            name: "name",
+        const rawResponseBody = {
+            id: "prod_4Vn1Rq",
+            object: "product",
+            createdAt: "2024-01-15T09:30:00Z",
+            active: true,
+            archivedAt: "2024-01-15T09:30:00Z",
+            description: "AI agent that resolves support tickets",
+            displayName: "AI support agent",
+            externalId: "chatbot",
+            livemode: true,
+            metadata: { team: "support" },
+            name: "Support chatbot",
+            productCode: "AI-SUPPORT-01",
+            updatedAt: "2024-01-15T09:30:00Z",
+        };
+        server.mockEndpoint().get("/products/product").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.products.retrieve({
+            product: "product",
         });
         expect(response).toEqual({
-            id: "id",
-            name: "name",
-            displayName: "displayName",
-            description: "description",
+            id: "prod_4Vn1Rq",
+            object: "product",
             createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
             active: true,
-            productCode: "productCode",
-            externalId: "externalId",
             archivedAt: "2024-01-15T09:30:00Z",
+            description: "AI agent that resolves support tickets",
+            displayName: "AI support agent",
+            externalId: "chatbot",
+            livemode: true,
             metadata: {
-                key: "value",
+                team: "support",
             },
+            name: "Support chatbot",
+            productCode: "AI-SUPPORT-01",
+            updatedAt: "2024-01-15T09:30:00Z",
         });
     });
 
-    test("createProduct (2)", async () => {
+    test("retrieve (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { name: "x" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/products/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.products.createProduct({
-                name: "x",
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
-    });
-
-    test("createProduct (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { name: "x" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/products/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.products.createProduct({
-                name: "x",
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("createProduct (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { name: "x" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/products/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.products.createProduct({
-                name: "x",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("getProductById (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            id: "prod_001",
-            name: "API Pro",
-            displayName: "Pro plan",
-            description: "Professional API plan",
-            createdAt: "2025-01-01T00:00:00Z",
-            updatedAt: "2025-01-15T00:00:00Z",
-            active: true,
-            productCode: "api-pro",
-            externalId: "my-product-123",
-            archivedAt: null,
-            metadata: null,
-            productAttributes: [
-                {
-                    productAttributeId: "pa_001",
-                    name: "Monthly subscription",
-                    active: true,
-                    pricing: {
-                        pricingType: "RecurringPerUnit",
-                        chargeType: "recurring",
-                        pricingModel: "PerUnit",
-                        billingFrequency: "Monthly",
-                        billingType: "Advance",
-                        pricePoints: [
-                            {
-                                currency: "USD",
-                                unitPrice: 99,
-                                tiers: [{ lowerBound: 0, tierBillingType: "perUnit", unitAmount: 10, upperBound: 100 }],
-                            },
-                        ],
-                    },
-                    creditBenefits: [
-                        {
-                            id: "cb_001",
-                            creditsCurrencyId: "cc_123",
-                            amount: 1000,
-                            recipient: "organization",
-                            isInfiniteTotal: false,
-                            allocationCadence: "upfront",
-                        },
-                    ],
-                },
-            ],
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        server.mockEndpoint().get("/products/id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
-
-        const response = await client.products.getProductById({
-            id: "id",
-        });
-        expect(response).toEqual({
-            id: "prod_001",
-            name: "API Pro",
-            displayName: "Pro plan",
-            description: "Professional API plan",
-            createdAt: "2025-01-01T00:00:00Z",
-            updatedAt: "2025-01-15T00:00:00Z",
-            active: true,
-            productCode: "api-pro",
-            externalId: "my-product-123",
-            archivedAt: null,
-            metadata: null,
-            productAttributes: [
-                {
-                    productAttributeId: "pa_001",
-                    name: "Monthly subscription",
-                    active: true,
-                    pricing: {
-                        pricingType: "RecurringPerUnit",
-                        chargeType: "recurring",
-                        pricingModel: "PerUnit",
-                        billingFrequency: "Monthly",
-                        billingType: "Advance",
-                        pricePoints: [
-                            {
-                                currency: "USD",
-                                unitPrice: 99,
-                                tiers: [
-                                    {
-                                        lowerBound: 0,
-                                        tierBillingType: "perUnit",
-                                        unitAmount: 10,
-                                        upperBound: 100,
-                                    },
-                                ],
-                            },
-                        ],
-                    },
-                    creditBenefits: [
-                        {
-                            id: "cb_001",
-                            creditsCurrencyId: "cc_123",
-                            amount: 1000,
-                            recipient: "organization",
-                            isInfiniteTotal: false,
-                            allocationCadence: "upfront",
-                        },
-                    ],
-                },
-            ],
-        });
-    });
-
-    test("getProductById (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/products/id").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+        server.mockEndpoint().get("/products/product").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.products.getProductById({
-                id: "id",
+            return await client.products.retrieve({
+                product: "product",
+            });
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("retrieve (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/products/product").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.products.retrieve({
+                product: "product",
             });
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("getProductById (3)", async () => {
+    test("retrieve (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/products/id").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/products/product").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.products.getProductById({
-                id: "id",
+            return await client.products.retrieve({
+                product: "product",
             });
         }).rejects.toThrow(Paid.NotFoundError);
     });
 
-    test("getProductById (4)", async () => {
+    test("retrieve (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/products/id").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.products.getProductById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("updateProductById (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = {
-            id: "prod_001",
-            name: "API Pro",
-            displayName: "Pro plan",
-            description: "Professional API plan",
-            createdAt: "2025-01-01T00:00:00Z",
-            updatedAt: "2025-01-15T00:00:00Z",
-            active: true,
-            productCode: "api-pro",
-            externalId: "my-product-123",
-            archivedAt: null,
-            metadata: null,
-            productAttributes: [
-                {
-                    productAttributeId: "pa_001",
-                    name: "Monthly subscription",
-                    active: true,
-                    pricing: {
-                        pricingType: "RecurringPerUnit",
-                        chargeType: "recurring",
-                        pricingModel: "PerUnit",
-                        billingFrequency: "Monthly",
-                        billingType: "Advance",
-                        pricePoints: [
-                            {
-                                currency: "USD",
-                                unitPrice: 99,
-                                tiers: [{ lowerBound: 0, tierBillingType: "perUnit", unitAmount: 10, upperBound: 100 }],
-                            },
-                        ],
-                    },
-                    creditBenefits: [
-                        {
-                            id: "cb_001",
-                            creditsCurrencyId: "cc_123",
-                            amount: 1000,
-                            recipient: "organization",
-                            isInfiniteTotal: false,
-                            allocationCadence: "upfront",
-                        },
-                    ],
-                },
-            ],
-        };
-        server
-            .mockEndpoint()
-            .put("/products/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.products.updateProductById({
-            id: "id",
-            body: {},
-        });
-        expect(response).toEqual({
-            id: "prod_001",
-            name: "API Pro",
-            displayName: "Pro plan",
-            description: "Professional API plan",
-            createdAt: "2025-01-01T00:00:00Z",
-            updatedAt: "2025-01-15T00:00:00Z",
-            active: true,
-            productCode: "api-pro",
-            externalId: "my-product-123",
-            archivedAt: null,
-            metadata: null,
-            productAttributes: [
-                {
-                    productAttributeId: "pa_001",
-                    name: "Monthly subscription",
-                    active: true,
-                    pricing: {
-                        pricingType: "RecurringPerUnit",
-                        chargeType: "recurring",
-                        pricingModel: "PerUnit",
-                        billingFrequency: "Monthly",
-                        billingType: "Advance",
-                        pricePoints: [
-                            {
-                                currency: "USD",
-                                unitPrice: 99,
-                                tiers: [
-                                    {
-                                        lowerBound: 0,
-                                        tierBillingType: "perUnit",
-                                        unitAmount: 10,
-                                        upperBound: 100,
-                                    },
-                                ],
-                            },
-                        ],
-                    },
-                    creditBenefits: [
-                        {
-                            id: "cb_001",
-                            creditsCurrencyId: "cc_123",
-                            amount: 1000,
-                            recipient: "organization",
-                            isInfiniteTotal: false,
-                            allocationCadence: "upfront",
-                        },
-                    ],
-                },
-            ],
-        });
-    });
-
-    test("updateProductById (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/products/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.products.updateProductById({
-                id: "id",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
-    });
-
-    test("updateProductById (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/products/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.products.updateProductById({
-                id: "id",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("updateProductById (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/products/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.products.updateProductById({
-                id: "id",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("updateProductById (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/products/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.products.updateProductById({
-                id: "id",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("getProductByExternalId (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            id: "prod_001",
-            name: "API Pro",
-            displayName: "Pro plan",
-            description: "Professional API plan",
-            createdAt: "2025-01-01T00:00:00Z",
-            updatedAt: "2025-01-15T00:00:00Z",
-            active: true,
-            productCode: "api-pro",
-            externalId: "my-product-123",
-            archivedAt: null,
-            metadata: null,
-            productAttributes: [
-                {
-                    productAttributeId: "pa_001",
-                    name: "Monthly subscription",
-                    active: true,
-                    pricing: {
-                        pricingType: "RecurringPerUnit",
-                        chargeType: "recurring",
-                        pricingModel: "PerUnit",
-                        billingFrequency: "Monthly",
-                        billingType: "Advance",
-                        pricePoints: [
-                            {
-                                currency: "USD",
-                                unitPrice: 99,
-                                tiers: [{ lowerBound: 0, tierBillingType: "perUnit", unitAmount: 10, upperBound: 100 }],
-                            },
-                        ],
-                    },
-                    creditBenefits: [
-                        {
-                            id: "cb_001",
-                            creditsCurrencyId: "cc_123",
-                            amount: 1000,
-                            recipient: "organization",
-                            isInfiniteTotal: false,
-                            allocationCadence: "upfront",
-                        },
-                    ],
-                },
-            ],
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        server
-            .mockEndpoint()
-            .get("/products/external/externalId")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.products.getProductByExternalId({
-            externalId: "externalId",
-        });
-        expect(response).toEqual({
-            id: "prod_001",
-            name: "API Pro",
-            displayName: "Pro plan",
-            description: "Professional API plan",
-            createdAt: "2025-01-01T00:00:00Z",
-            updatedAt: "2025-01-15T00:00:00Z",
-            active: true,
-            productCode: "api-pro",
-            externalId: "my-product-123",
-            archivedAt: null,
-            metadata: null,
-            productAttributes: [
-                {
-                    productAttributeId: "pa_001",
-                    name: "Monthly subscription",
-                    active: true,
-                    pricing: {
-                        pricingType: "RecurringPerUnit",
-                        chargeType: "recurring",
-                        pricingModel: "PerUnit",
-                        billingFrequency: "Monthly",
-                        billingType: "Advance",
-                        pricePoints: [
-                            {
-                                currency: "USD",
-                                unitPrice: 99,
-                                tiers: [
-                                    {
-                                        lowerBound: 0,
-                                        tierBillingType: "perUnit",
-                                        unitAmount: 10,
-                                        upperBound: 100,
-                                    },
-                                ],
-                            },
-                        ],
-                    },
-                    creditBenefits: [
-                        {
-                            id: "cb_001",
-                            creditsCurrencyId: "cc_123",
-                            amount: 1000,
-                            recipient: "organization",
-                            isInfiniteTotal: false,
-                            allocationCadence: "upfront",
-                        },
-                    ],
-                },
-            ],
-        });
-    });
-
-    test("getProductByExternalId (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/products/external/externalId")
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
+        server.mockEndpoint().get("/products/product").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.products.getProductByExternalId({
-                externalId: "externalId",
+            return await client.products.retrieve({
+                product: "product",
             });
-        }).rejects.toThrow(Paid.ForbiddenError);
+        }).rejects.toThrow(Paid.TooManyRequestsError);
     });
 
-    test("getProductByExternalId (3)", async () => {
+    test("retrieve (6)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/products/external/externalId")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.products.getProductByExternalId({
-                externalId: "externalId",
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("getProductByExternalId (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/products/external/externalId")
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.products.getProductByExternalId({
-                externalId: "externalId",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("updateProductByExternalId (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
         const rawResponseBody = {
-            id: "prod_001",
-            name: "API Pro",
-            displayName: "Pro plan",
-            description: "Professional API plan",
-            createdAt: "2025-01-01T00:00:00Z",
-            updatedAt: "2025-01-15T00:00:00Z",
-            active: true,
-            productCode: "api-pro",
-            externalId: "my-product-123",
-            archivedAt: null,
-            metadata: null,
-            productAttributes: [
-                {
-                    productAttributeId: "pa_001",
-                    name: "Monthly subscription",
-                    active: true,
-                    pricing: {
-                        pricingType: "RecurringPerUnit",
-                        chargeType: "recurring",
-                        pricingModel: "PerUnit",
-                        billingFrequency: "Monthly",
-                        billingType: "Advance",
-                        pricePoints: [
-                            {
-                                currency: "USD",
-                                unitPrice: 99,
-                                tiers: [{ lowerBound: 0, tierBillingType: "perUnit", unitAmount: 10, upperBound: 100 }],
-                            },
-                        ],
-                    },
-                    creditBenefits: [
-                        {
-                            id: "cb_001",
-                            creditsCurrencyId: "cc_123",
-                            amount: 1000,
-                            recipient: "organization",
-                            isInfiniteTotal: false,
-                            allocationCadence: "upfront",
-                        },
-                    ],
-                },
-            ],
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        server
-            .mockEndpoint()
-            .put("/products/external/externalId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.products.updateProductByExternalId({
-            externalId: "externalId",
-            body: {},
-        });
-        expect(response).toEqual({
-            id: "prod_001",
-            name: "API Pro",
-            displayName: "Pro plan",
-            description: "Professional API plan",
-            createdAt: "2025-01-01T00:00:00Z",
-            updatedAt: "2025-01-15T00:00:00Z",
-            active: true,
-            productCode: "api-pro",
-            externalId: "my-product-123",
-            archivedAt: null,
-            metadata: null,
-            productAttributes: [
-                {
-                    productAttributeId: "pa_001",
-                    name: "Monthly subscription",
-                    active: true,
-                    pricing: {
-                        pricingType: "RecurringPerUnit",
-                        chargeType: "recurring",
-                        pricingModel: "PerUnit",
-                        billingFrequency: "Monthly",
-                        billingType: "Advance",
-                        pricePoints: [
-                            {
-                                currency: "USD",
-                                unitPrice: 99,
-                                tiers: [
-                                    {
-                                        lowerBound: 0,
-                                        tierBillingType: "perUnit",
-                                        unitAmount: 10,
-                                        upperBound: 100,
-                                    },
-                                ],
-                            },
-                        ],
-                    },
-                    creditBenefits: [
-                        {
-                            id: "cb_001",
-                            creditsCurrencyId: "cc_123",
-                            amount: 1000,
-                            recipient: "organization",
-                            isInfiniteTotal: false,
-                            allocationCadence: "upfront",
-                        },
-                    ],
-                },
-            ],
-        });
-    });
-
-    test("updateProductByExternalId (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/products/external/externalId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
+        server.mockEndpoint().get("/products/product").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.products.updateProductByExternalId({
-                externalId: "externalId",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
-    });
-
-    test("updateProductByExternalId (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/products/external/externalId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.products.updateProductByExternalId({
-                externalId: "externalId",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("updateProductByExternalId (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/products/external/externalId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.products.updateProductByExternalId({
-                externalId: "externalId",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("updateProductByExternalId (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/products/external/externalId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.products.updateProductByExternalId({
-                externalId: "externalId",
-                body: {},
+            return await client.products.retrieve({
+                product: "product",
             });
         }).rejects.toThrow(Paid.InternalServerError);
     });
