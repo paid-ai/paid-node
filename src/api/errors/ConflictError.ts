@@ -2,9 +2,10 @@
 
 import type * as core from "../../core/index.js";
 import * as errors from "../../errors/index.js";
+import type * as Paid from "../index.js";
 
 export class ConflictError extends errors.PaidError {
-    constructor(body?: unknown, rawResponse?: core.RawResponse) {
+    constructor(body: Paid.ApiError, rawResponse?: core.RawResponse) {
         super({
             message: "ConflictError",
             statusCode: 409,

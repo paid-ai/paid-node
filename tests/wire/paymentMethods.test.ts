@@ -5,560 +5,524 @@ import { PaidClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
 describe("PaymentMethods", () => {
-    test("listPaymentMethods (1)", async () => {
+    test("list (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
+            object: "list",
             data: [
                 {
-                    id: "550e8400-e29b-41d4-a716-446655440000",
-                    customerId: "cus_1234abcd",
-                    externalPaymentMethodId: "pm_1NXWPnLkdIwHu7ixRcOqoRoV",
-                    type: "type",
-                    isDefault: true,
-                    card: { brand: "brand", last4: "last4", expMonth: 1, expYear: 1 },
+                    type: "card",
+                    id: "pm_8Hq2Lm",
+                    object: "paymentMethod",
                     createdAt: "2024-01-15T09:30:00Z",
+                    archivedAt: "2024-01-15T09:30:00Z",
+                    card: { brand: "amex", expMonth: 8, expYear: 2029, last4: "4242", wallet: null },
+                    customer: "cus_W4bT3c",
+                    livemode: true,
+                    metadata: { crmId: "0015g00000XyZ" },
+                    processor: { id: "pm_1QxR2a", type: "stripe" },
+                    updatedAt: "2024-01-15T09:30:00Z",
                 },
             ],
-            pagination: { limit: 1, offset: 1, total: 1, hasMore: true },
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
         };
-        server.mockEndpoint().get("/payment-methods/").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+        server.mockEndpoint().get("/payment-methods").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
 
-        const response = await client.paymentMethods.listPaymentMethods({
-            customerId: "cus_1234abcd",
-        });
-        expect(response).toEqual({
+        const expected = {
+            object: "list",
             data: [
                 {
-                    id: "550e8400-e29b-41d4-a716-446655440000",
-                    customerId: "cus_1234abcd",
-                    externalPaymentMethodId: "pm_1NXWPnLkdIwHu7ixRcOqoRoV",
-                    type: "type",
-                    isDefault: true,
+                    type: "card",
+                    id: "pm_8Hq2Lm",
+                    object: "paymentMethod",
+                    createdAt: "2024-01-15T09:30:00Z",
+                    archivedAt: "2024-01-15T09:30:00Z",
                     card: {
-                        brand: "brand",
-                        last4: "last4",
-                        expMonth: 1,
-                        expYear: 1,
+                        brand: "amex",
+                        expMonth: 8,
+                        expYear: 2029,
+                        last4: "4242",
+                        wallet: null,
                     },
-                    createdAt: "2024-01-15T09:30:00Z",
+                    customer: "cus_W4bT3c",
+                    livemode: true,
+                    metadata: {
+                        crmId: "0015g00000XyZ",
+                    },
+                    processor: {
+                        id: "pm_1QxR2a",
+                        type: "stripe",
+                    },
+                    updatedAt: "2024-01-15T09:30:00Z",
                 },
             ],
-            pagination: {
-                limit: 1,
-                offset: 1,
-                total: 1,
-                hasMore: true,
-            },
-        });
-    });
-
-    test("listPaymentMethods (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/payment-methods/").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.paymentMethods.listPaymentMethods();
-        }).rejects.toThrow(Paid.BadRequestError);
-    });
-
-    test("listPaymentMethods (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/payment-methods/").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.paymentMethods.listPaymentMethods();
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("listPaymentMethods (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/payment-methods/").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.paymentMethods.listPaymentMethods();
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("listPaymentMethods (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/payment-methods/").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.paymentMethods.listPaymentMethods();
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("createPaymentMethod (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { confirmationToken: "ctoken_1NXWPnLkdIwHu7ix" };
-        const rawResponseBody = {
-            setupIntent: { id: "id", clientSecret: "clientSecret", status: "status" },
-            externalPaymentMethodId: "externalPaymentMethodId",
-            customerId: "customerId",
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
         };
-        server
-            .mockEndpoint()
-            .post("/payment-methods/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
+        const page = await client.paymentMethods.list({
+            customer: "cus_W4bT3c",
+        });
 
-        const response = await client.paymentMethods.createPaymentMethod({
-            confirmationToken: "ctoken_1NXWPnLkdIwHu7ix",
-        });
-        expect(response).toEqual({
-            setupIntent: {
-                id: "id",
-                clientSecret: "clientSecret",
-                status: "status",
-            },
-            externalPaymentMethodId: "externalPaymentMethodId",
-            customerId: "customerId",
-        });
+        expect(expected.data).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.data).toEqual(nextPage.data);
     });
 
-    test("createPaymentMethod (2)", async () => {
+    test("list (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { confirmationToken: "x" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/payment-methods/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/payment-methods").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.paymentMethods.createPaymentMethod({
-                confirmationToken: "x",
+            return await client.paymentMethods.list({
+                customer: "x",
             });
         }).rejects.toThrow(Paid.BadRequestError);
     });
 
-    test("createPaymentMethod (3)", async () => {
+    test("list (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { confirmationToken: "x" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/payment-methods/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/payment-methods").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.paymentMethods.createPaymentMethod({
-                confirmationToken: "x",
+            return await client.paymentMethods.list({
+                customer: "x",
+            });
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("list (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/payment-methods").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.paymentMethods.list({
+                customer: "x",
             });
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("createPaymentMethod (4)", async () => {
+    test("list (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { confirmationToken: "x" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/payment-methods/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/payment-methods").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.paymentMethods.createPaymentMethod({
-                confirmationToken: "x",
+            return await client.paymentMethods.list({
+                customer: "x",
             });
         }).rejects.toThrow(Paid.NotFoundError);
     });
 
-    test("createPaymentMethod (5)", async () => {
+    test("list (6)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { confirmationToken: "x" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/payment-methods/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/payment-methods").respondWith().statusCode(409).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.paymentMethods.createPaymentMethod({
-                confirmationToken: "x",
+            return await client.paymentMethods.list({
+                customer: "x",
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("list (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/payment-methods").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.paymentMethods.list({
+                customer: "x",
+            });
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("list (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/payment-methods").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.paymentMethods.list({
+                customer: "x",
             });
         }).rejects.toThrow(Paid.InternalServerError);
     });
 
-    test("getPaymentMethod (1)", async () => {
+    test("list (9)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            id: "550e8400-e29b-41d4-a716-446655440000",
-            customerId: "cus_1234abcd",
-            externalPaymentMethodId: "pm_1NXWPnLkdIwHu7ixRcOqoRoV",
-            type: "type",
-            isDefault: true,
-            card: { brand: "brand", last4: "last4", expMonth: 1, expYear: 1 },
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/payment-methods").respondWith().statusCode(503).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.paymentMethods.list({
+                customer: "x",
+            });
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
+    });
+
+    test("retrieve (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            type: "card",
+            id: "pm_8Hq2Lm",
+            object: "paymentMethod",
             createdAt: "2024-01-15T09:30:00Z",
+            archivedAt: "2024-01-15T09:30:00Z",
+            card: { brand: "amex", expMonth: 8, expYear: 2029, last4: "4242", wallet: "applePay" },
+            customer: "cus_W4bT3c",
+            livemode: true,
+            metadata: { crmId: "0015g00000XyZ" },
+            processor: { id: "pm_1QxR2a", type: "stripe" },
+            updatedAt: "2024-01-15T09:30:00Z",
         };
         server
             .mockEndpoint()
-            .get("/payment-methods/id")
+            .get("/payment-methods/paymentMethod")
             .respondWith()
             .statusCode(200)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.paymentMethods.getPaymentMethod({
-            id: "id",
+        const response = await client.paymentMethods.retrieve({
+            paymentMethod: "paymentMethod",
         });
         expect(response).toEqual({
-            id: "550e8400-e29b-41d4-a716-446655440000",
-            customerId: "cus_1234abcd",
-            externalPaymentMethodId: "pm_1NXWPnLkdIwHu7ixRcOqoRoV",
-            type: "type",
-            isDefault: true,
+            type: "card",
+            id: "pm_8Hq2Lm",
+            object: "paymentMethod",
+            createdAt: "2024-01-15T09:30:00Z",
+            archivedAt: "2024-01-15T09:30:00Z",
             card: {
-                brand: "brand",
-                last4: "last4",
-                expMonth: 1,
-                expYear: 1,
+                brand: "amex",
+                expMonth: 8,
+                expYear: 2029,
+                last4: "4242",
+                wallet: "applePay",
             },
-            createdAt: "2024-01-15T09:30:00Z",
+            customer: "cus_W4bT3c",
+            livemode: true,
+            metadata: {
+                crmId: "0015g00000XyZ",
+            },
+            processor: {
+                id: "pm_1QxR2a",
+                type: "stripe",
+            },
+            updatedAt: "2024-01-15T09:30:00Z",
         });
     });
 
-    test("getPaymentMethod (2)", async () => {
+    test("retrieve (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/payment-methods/id")
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.paymentMethods.getPaymentMethod({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
-    });
-
-    test("getPaymentMethod (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/payment-methods/id")
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.paymentMethods.getPaymentMethod({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("getPaymentMethod (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/payment-methods/id")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.paymentMethods.getPaymentMethod({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("getPaymentMethod (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/payment-methods/id")
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.paymentMethods.getPaymentMethod({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("deletePaymentMethod (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = {};
-        server
-            .mockEndpoint()
-            .delete("/payment-methods/id")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.paymentMethods.deletePaymentMethod({
-            id: "id",
-        });
-        expect(response).toEqual({});
-    });
-
-    test("deletePaymentMethod (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .delete("/payment-methods/id")
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.paymentMethods.deletePaymentMethod({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
-    });
-
-    test("deletePaymentMethod (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .delete("/payment-methods/id")
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.paymentMethods.deletePaymentMethod({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("deletePaymentMethod (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .delete("/payment-methods/id")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.paymentMethods.deletePaymentMethod({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("deletePaymentMethod (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .delete("/payment-methods/id")
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.paymentMethods.deletePaymentMethod({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("updateDefaultPaymentMethod (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
         const rawResponseBody = {
-            id: "550e8400-e29b-41d4-a716-446655440000",
-            customerId: "cus_1234abcd",
-            externalPaymentMethodId: "pm_1NXWPnLkdIwHu7ixRcOqoRoV",
-            type: "type",
-            isDefault: true,
-            card: { brand: "brand", last4: "last4", expMonth: 1, expYear: 1 },
-            createdAt: "2024-01-15T09:30:00Z",
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
         server
             .mockEndpoint()
-            .post("/payment-methods/id/set-default")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.paymentMethods.updateDefaultPaymentMethod({
-            id: "id",
-        });
-        expect(response).toEqual({
-            id: "550e8400-e29b-41d4-a716-446655440000",
-            customerId: "cus_1234abcd",
-            externalPaymentMethodId: "pm_1NXWPnLkdIwHu7ixRcOqoRoV",
-            type: "type",
-            isDefault: true,
-            card: {
-                brand: "brand",
-                last4: "last4",
-                expMonth: 1,
-                expYear: 1,
-            },
-            createdAt: "2024-01-15T09:30:00Z",
-        });
-    });
-
-    test("updateDefaultPaymentMethod (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/payment-methods/id/set-default")
-            .jsonBody(rawRequestBody)
+            .get("/payment-methods/paymentMethod")
             .respondWith()
             .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.paymentMethods.updateDefaultPaymentMethod({
-                id: "id",
+            return await client.paymentMethods.retrieve({
+                paymentMethod: "paymentMethod",
             });
         }).rejects.toThrow(Paid.BadRequestError);
     });
 
-    test("updateDefaultPaymentMethod (3)", async () => {
+    test("retrieve (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
         server
             .mockEndpoint()
-            .post("/payment-methods/id/set-default")
-            .jsonBody(rawRequestBody)
+            .get("/payment-methods/paymentMethod")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentMethods.retrieve({
+                paymentMethod: "paymentMethod",
+            });
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("retrieve (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-methods/paymentMethod")
             .respondWith()
             .statusCode(403)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.paymentMethods.updateDefaultPaymentMethod({
-                id: "id",
+            return await client.paymentMethods.retrieve({
+                paymentMethod: "paymentMethod",
             });
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("updateDefaultPaymentMethod (4)", async () => {
+    test("retrieve (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
         server
             .mockEndpoint()
-            .post("/payment-methods/id/set-default")
-            .jsonBody(rawRequestBody)
+            .get("/payment-methods/paymentMethod")
             .respondWith()
             .statusCode(404)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.paymentMethods.updateDefaultPaymentMethod({
-                id: "id",
+            return await client.paymentMethods.retrieve({
+                paymentMethod: "paymentMethod",
             });
         }).rejects.toThrow(Paid.NotFoundError);
     });
 
-    test("updateDefaultPaymentMethod (5)", async () => {
+    test("retrieve (6)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
         server
             .mockEndpoint()
-            .post("/payment-methods/id/set-default")
-            .jsonBody(rawRequestBody)
+            .get("/payment-methods/paymentMethod")
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentMethods.retrieve({
+                paymentMethod: "paymentMethod",
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("retrieve (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-methods/paymentMethod")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentMethods.retrieve({
+                paymentMethod: "paymentMethod",
+            });
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("retrieve (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-methods/paymentMethod")
             .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.paymentMethods.updateDefaultPaymentMethod({
-                id: "id",
+            return await client.paymentMethods.retrieve({
+                paymentMethod: "paymentMethod",
             });
         }).rejects.toThrow(Paid.InternalServerError);
+    });
+
+    test("retrieve (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-methods/paymentMethod")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentMethods.retrieve({
+                paymentMethod: "paymentMethod",
+            });
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
     });
 });

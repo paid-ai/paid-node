@@ -5,843 +5,434 @@ import { PaidClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
 describe("Contacts", () => {
-    test("listContacts (1)", async () => {
+    test("list (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
+            object: "list",
             data: [
                 {
-                    id: "id",
-                    customerId: "customerId",
+                    id: "con_4Ld8Qe",
+                    object: "contact",
+                    createdAt: "2024-01-15T09:30:00Z",
+                    address: { city: null, country: null, line1: null, line2: null, postalCode: null, state: null },
+                    archivedAt: "2024-01-15T09:30:00Z",
+                    customer: "cus_8HqL2xT",
+                    email: "ap@northwind.example",
+                    externalId: "0035g00000Rk2PQ",
                     firstName: "firstName",
                     lastName: "lastName",
-                    email: "email",
+                    livemode: true,
+                    metadata: { crmId: "0015g00000XyZ" },
                     phone: "phone",
-                    externalId: "externalId",
-                    roles: ["BILLING"],
-                    createdAt: "2024-01-15T09:30:00Z",
+                    roles: ["billing"],
                     updatedAt: "2024-01-15T09:30:00Z",
                 },
             ],
-            pagination: { limit: 1, offset: 1, total: 1, hasMore: true },
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
         };
-        server.mockEndpoint().get("/contacts/").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+        server.mockEndpoint().get("/contacts").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
 
-        const response = await client.contacts.listContacts();
-        expect(response).toEqual({
+        const expected = {
+            object: "list",
             data: [
                 {
-                    id: "id",
-                    customerId: "customerId",
+                    id: "con_4Ld8Qe",
+                    object: "contact",
+                    createdAt: "2024-01-15T09:30:00Z",
+                    address: {
+                        city: null,
+                        country: null,
+                        line1: null,
+                        line2: null,
+                        postalCode: null,
+                        state: null,
+                    },
+                    archivedAt: "2024-01-15T09:30:00Z",
+                    customer: "cus_8HqL2xT",
+                    email: "ap@northwind.example",
+                    externalId: "0035g00000Rk2PQ",
                     firstName: "firstName",
                     lastName: "lastName",
-                    email: "email",
+                    livemode: true,
+                    metadata: {
+                        crmId: "0015g00000XyZ",
+                    },
                     phone: "phone",
-                    externalId: "externalId",
-                    roles: ["BILLING"],
-                    createdAt: "2024-01-15T09:30:00Z",
+                    roles: ["billing"],
                     updatedAt: "2024-01-15T09:30:00Z",
                 },
             ],
-            pagination: {
-                limit: 1,
-                offset: 1,
-                total: 1,
-                hasMore: true,
-            },
-        });
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
+        };
+        const page = await client.contacts.list();
+
+        expect(expected.data).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.data).toEqual(nextPage.data);
     });
 
-    test("listContacts (2)", async () => {
+    test("list (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/contacts/").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/contacts").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.contacts.listContacts();
+            return await client.contacts.list();
         }).rejects.toThrow(Paid.BadRequestError);
     });
 
-    test("listContacts (3)", async () => {
+    test("list (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/contacts/").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/contacts").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.contacts.listContacts();
+            return await client.contacts.list();
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("list (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/contacts").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.contacts.list();
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("listContacts (4)", async () => {
+    test("list (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/contacts/").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/contacts").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.contacts.listContacts();
+            return await client.contacts.list();
+        }).rejects.toThrow(Paid.NotFoundError);
+    });
+
+    test("list (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/contacts").respondWith().statusCode(409).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.contacts.list();
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("list (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/contacts").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.contacts.list();
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("list (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/contacts").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.contacts.list();
         }).rejects.toThrow(Paid.InternalServerError);
     });
 
-    test("createContact (1)", async () => {
+    test("retrieve (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { customerId: "customerId", email: "email" };
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
         const rawResponseBody = {
-            id: "id",
-            customerId: "customerId",
+            id: "con_4Ld8Qe",
+            object: "contact",
+            createdAt: "2024-01-15T09:30:00Z",
+            address: {
+                city: "city",
+                country: "country",
+                line1: "line1",
+                line2: "line2",
+                postalCode: "postalCode",
+                state: "state",
+            },
+            archivedAt: "2024-01-15T09:30:00Z",
+            customer: "cus_8HqL2xT",
+            email: "ap@northwind.example",
+            externalId: "0035g00000Rk2PQ",
             firstName: "firstName",
             lastName: "lastName",
-            email: "email",
+            livemode: true,
+            metadata: { crmId: "0015g00000XyZ" },
             phone: "phone",
-            billingAddress: { street: "street", city: "city", state: "state", country: "country", zipCode: "zipCode" },
-            externalId: "externalId",
-            roles: ["BILLING"],
-            createdAt: "2024-01-15T09:30:00Z",
+            roles: ["billing"],
             updatedAt: "2024-01-15T09:30:00Z",
         };
         server
             .mockEndpoint()
-            .post("/contacts/")
-            .jsonBody(rawRequestBody)
+            .get("/contacts/con_4Ld8Qe")
             .respondWith()
             .statusCode(200)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.contacts.createContact({
-            customerId: "customerId",
-            email: "email",
+        const response = await client.contacts.retrieve({
+            contact: "con_4Ld8Qe",
         });
         expect(response).toEqual({
-            id: "id",
-            customerId: "customerId",
+            id: "con_4Ld8Qe",
+            object: "contact",
+            createdAt: "2024-01-15T09:30:00Z",
+            address: {
+                city: "city",
+                country: "country",
+                line1: "line1",
+                line2: "line2",
+                postalCode: "postalCode",
+                state: "state",
+            },
+            archivedAt: "2024-01-15T09:30:00Z",
+            customer: "cus_8HqL2xT",
+            email: "ap@northwind.example",
+            externalId: "0035g00000Rk2PQ",
             firstName: "firstName",
             lastName: "lastName",
-            email: "email",
-            phone: "phone",
-            billingAddress: {
-                street: "street",
-                city: "city",
-                state: "state",
-                country: "country",
-                zipCode: "zipCode",
+            livemode: true,
+            metadata: {
+                crmId: "0015g00000XyZ",
             },
-            externalId: "externalId",
-            roles: ["BILLING"],
-            createdAt: "2024-01-15T09:30:00Z",
+            phone: "phone",
+            roles: ["billing"],
             updatedAt: "2024-01-15T09:30:00Z",
         });
     });
 
-    test("createContact (2)", async () => {
+    test("retrieve (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { customerId: "customerId", email: "email" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/contacts/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/contacts/contact").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.contacts.createContact({
-                customerId: "customerId",
-                email: "email",
+            return await client.contacts.retrieve({
+                contact: "contact",
             });
         }).rejects.toThrow(Paid.BadRequestError);
     });
 
-    test("createContact (3)", async () => {
+    test("retrieve (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { customerId: "customerId", email: "email" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/contacts/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.contacts.createContact({
-                customerId: "customerId",
-                email: "email",
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("createContact (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { customerId: "customerId", email: "email" };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/contacts/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.contacts.createContact({
-                customerId: "customerId",
-                email: "email",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("getContactById (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            id: "id",
-            customerId: "customerId",
-            firstName: "firstName",
-            lastName: "lastName",
-            email: "email",
-            phone: "phone",
-            billingAddress: { street: "street", city: "city", state: "state", country: "country", zipCode: "zipCode" },
-            externalId: "externalId",
-            roles: ["BILLING"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-        };
-        server.mockEndpoint().get("/contacts/id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
-
-        const response = await client.contacts.getContactById({
-            id: "id",
-        });
-        expect(response).toEqual({
-            id: "id",
-            customerId: "customerId",
-            firstName: "firstName",
-            lastName: "lastName",
-            email: "email",
-            phone: "phone",
-            billingAddress: {
-                street: "street",
-                city: "city",
-                state: "state",
-                country: "country",
-                zipCode: "zipCode",
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
             },
-            externalId: "externalId",
-            roles: ["BILLING"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-        });
-    });
-
-    test("getContactById (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/contacts/id").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+        };
+        server.mockEndpoint().get("/contacts/contact").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.contacts.getContactById({
-                id: "id",
+            return await client.contacts.retrieve({
+                contact: "contact",
             });
-        }).rejects.toThrow(Paid.ForbiddenError);
+        }).rejects.toThrow(Paid.UnauthorizedError);
     });
 
-    test("getContactById (3)", async () => {
+    test("retrieve (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/contacts/id").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.contacts.getContactById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("getContactById (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/contacts/id").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.contacts.getContactById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("updateContactById (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
         const rawResponseBody = {
-            id: "id",
-            customerId: "customerId",
-            firstName: "firstName",
-            lastName: "lastName",
-            email: "email",
-            phone: "phone",
-            billingAddress: { street: "street", city: "city", state: "state", country: "country", zipCode: "zipCode" },
-            externalId: "externalId",
-            roles: ["BILLING"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-        };
-        server
-            .mockEndpoint()
-            .put("/contacts/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.contacts.updateContactById({
-            id: "id",
-            body: {},
-        });
-        expect(response).toEqual({
-            id: "id",
-            customerId: "customerId",
-            firstName: "firstName",
-            lastName: "lastName",
-            email: "email",
-            phone: "phone",
-            billingAddress: {
-                street: "street",
-                city: "city",
-                state: "state",
-                country: "country",
-                zipCode: "zipCode",
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
             },
-            externalId: "externalId",
-            roles: ["BILLING"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-        });
-    });
-
-    test("updateContactById (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/contacts/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
+        };
+        server.mockEndpoint().get("/contacts/contact").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.contacts.updateContactById({
-                id: "id",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
-    });
-
-    test("updateContactById (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/contacts/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.contacts.updateContactById({
-                id: "id",
-                body: {},
+            return await client.contacts.retrieve({
+                contact: "contact",
             });
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("updateContactById (4)", async () => {
+    test("retrieve (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/contacts/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/contacts/contact").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.contacts.updateContactById({
-                id: "id",
-                body: {},
+            return await client.contacts.retrieve({
+                contact: "contact",
             });
         }).rejects.toThrow(Paid.NotFoundError);
     });
 
-    test("updateContactById (5)", async () => {
+    test("retrieve (6)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/contacts/id")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/contacts/contact").respondWith().statusCode(409).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.contacts.updateContactById({
-                id: "id",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("deleteContactById (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = {};
-        server.mockEndpoint().delete("/contacts/id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
-
-        const response = await client.contacts.deleteContactById({
-            id: "id",
-        });
-        expect(response).toEqual({});
-    });
-
-    test("deleteContactById (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().delete("/contacts/id").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.contacts.deleteContactById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("deleteContactById (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().delete("/contacts/id").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.contacts.deleteContactById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("deleteContactById (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().delete("/contacts/id").respondWith().statusCode(409).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.contacts.deleteContactById({
-                id: "id",
+            return await client.contacts.retrieve({
+                contact: "contact",
             });
         }).rejects.toThrow(Paid.ConflictError);
     });
 
-    test("deleteContactById (5)", async () => {
+    test("retrieve (7)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().delete("/contacts/id").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.contacts.deleteContactById({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("getContactByExternalId (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            id: "id",
-            customerId: "customerId",
-            firstName: "firstName",
-            lastName: "lastName",
-            email: "email",
-            phone: "phone",
-            billingAddress: { street: "street", city: "city", state: "state", country: "country", zipCode: "zipCode" },
-            externalId: "externalId",
-            roles: ["BILLING"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-        };
-        server
-            .mockEndpoint()
-            .get("/contacts/external/externalId")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.contacts.getContactByExternalId({
-            externalId: "externalId",
-        });
-        expect(response).toEqual({
-            id: "id",
-            customerId: "customerId",
-            firstName: "firstName",
-            lastName: "lastName",
-            email: "email",
-            phone: "phone",
-            billingAddress: {
-                street: "street",
-                city: "city",
-                state: "state",
-                country: "country",
-                zipCode: "zipCode",
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
             },
-            externalId: "externalId",
-            roles: ["BILLING"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-        });
-    });
-
-    test("getContactByExternalId (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/contacts/external/externalId")
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
+        };
+        server.mockEndpoint().get("/contacts/contact").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.contacts.getContactByExternalId({
-                externalId: "externalId",
+            return await client.contacts.retrieve({
+                contact: "contact",
             });
-        }).rejects.toThrow(Paid.ForbiddenError);
+        }).rejects.toThrow(Paid.TooManyRequestsError);
     });
 
-    test("getContactByExternalId (3)", async () => {
+    test("retrieve (8)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/contacts/external/externalId")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.contacts.getContactByExternalId({
-                externalId: "externalId",
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("getContactByExternalId (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/contacts/external/externalId")
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.contacts.getContactByExternalId({
-                externalId: "externalId",
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("updateContactByExternalId (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
         const rawResponseBody = {
-            id: "id",
-            customerId: "customerId",
-            firstName: "firstName",
-            lastName: "lastName",
-            email: "email",
-            phone: "phone",
-            billingAddress: { street: "street", city: "city", state: "state", country: "country", zipCode: "zipCode" },
-            externalId: "externalId",
-            roles: ["BILLING"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-        };
-        server
-            .mockEndpoint()
-            .put("/contacts/external/externalId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.contacts.updateContactByExternalId({
-            externalId: "externalId",
-            body: {},
-        });
-        expect(response).toEqual({
-            id: "id",
-            customerId: "customerId",
-            firstName: "firstName",
-            lastName: "lastName",
-            email: "email",
-            phone: "phone",
-            billingAddress: {
-                street: "street",
-                city: "city",
-                state: "state",
-                country: "country",
-                zipCode: "zipCode",
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
             },
-            externalId: "externalId",
-            roles: ["BILLING"],
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-        });
-    });
-
-    test("updateContactByExternalId (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/contacts/external/externalId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
+        };
+        server.mockEndpoint().get("/contacts/contact").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.contacts.updateContactByExternalId({
-                externalId: "externalId",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
-    });
-
-    test("updateContactByExternalId (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/contacts/external/externalId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.contacts.updateContactByExternalId({
-                externalId: "externalId",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("updateContactByExternalId (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/contacts/external/externalId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.contacts.updateContactByExternalId({
-                externalId: "externalId",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("updateContactByExternalId (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .put("/contacts/external/externalId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.contacts.updateContactByExternalId({
-                externalId: "externalId",
-                body: {},
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("deleteContactByExternalId (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = {};
-        server
-            .mockEndpoint()
-            .delete("/contacts/external/externalId")
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.contacts.deleteContactByExternalId({
-            externalId: "externalId",
-        });
-        expect(response).toEqual({});
-    });
-
-    test("deleteContactByExternalId (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .delete("/contacts/external/externalId")
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.contacts.deleteContactByExternalId({
-                externalId: "externalId",
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("deleteContactByExternalId (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .delete("/contacts/external/externalId")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.contacts.deleteContactByExternalId({
-                externalId: "externalId",
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("deleteContactByExternalId (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .delete("/contacts/external/externalId")
-            .respondWith()
-            .statusCode(409)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.contacts.deleteContactByExternalId({
-                externalId: "externalId",
-            });
-        }).rejects.toThrow(Paid.ConflictError);
-    });
-
-    test("deleteContactByExternalId (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .delete("/contacts/external/externalId")
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.contacts.deleteContactByExternalId({
-                externalId: "externalId",
+            return await client.contacts.retrieve({
+                contact: "contact",
             });
         }).rejects.toThrow(Paid.InternalServerError);
     });

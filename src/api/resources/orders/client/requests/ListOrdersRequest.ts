@@ -7,24 +7,20 @@ import type * as Paid from "../../../../index.js";
  *     {}
  */
 export interface ListOrdersRequest {
-    limit?: number;
-    offset?: number;
-    /** Filter by customer ID. */
-    customerId?: string;
-    /** Filter by customer external ID. */
-    externalCustomerId?: string;
-    /** Filter by the order's external ID (exact match). */
+    /** The `nextCursor` of the previous page. Omit it for the first page. */
+    cursor?: string;
+    /** A Paid ID, external ID or resource key, as supported by the referenced resource. */
+    customer?: string;
+    /** Exclusive end filter. */
+    "endsAt[lt]"?: string;
+    /** Your stable identifier, 1 to 255 characters. */
     externalId?: string;
-    /** Filter by creation state: draft or active. */
-    creationState?: Paid.ListOrdersRequestCreationState;
-    /** Filter by derived order status. draft: not yet activated. paused: billing is paused. ended: end date is in the past. active: activated, not paused, and not ended. */
-    status?: Paid.OrderStatusFilter;
-    /** Only orders whose start date is on or after this date. Accepts an ISO 8601 date or date-time. Date-only values (e.g. 2026-06-30) are treated as UTC; date-times without an explicit timezone offset are ambiguous, so include one (e.g. 2026-06-30T00:00:00-05:00) when precision matters. */
-    startDateFrom?: string;
-    /** Only orders whose start date is on or before this date. Accepts an ISO 8601 date or date-time. Date-only values (e.g. 2026-06-30) are treated as UTC; date-times without an explicit timezone offset are ambiguous, so include one (e.g. 2026-06-30T00:00:00-05:00) when precision matters. */
-    startDateTo?: string;
-    /** Only orders whose end date is on or after this date. Orders without an end date are not matched. Accepts an ISO 8601 date or date-time. Date-only values (e.g. 2026-06-30) are treated as UTC; date-times without an explicit timezone offset are ambiguous, so include one (e.g. 2026-06-30T00:00:00-05:00) when precision matters. */
-    endDateFrom?: string;
-    /** Only orders whose end date is on or before this date. Orders without an end date are not matched. Accepts an ISO 8601 date or date-time. Date-only values (e.g. 2026-06-30) are treated as UTC; date-times without an explicit timezone offset are ambiguous, so include one (e.g. 2026-06-30T00:00:00-05:00) when precision matters. */
-    endDateTo?: string;
+    /** Include ended orders; defaults to true. */
+    includeEnded?: Paid.ListOrdersRequestIncludeEnded;
+    /** How many objects to return, 1 to 100. Defaults to 10. */
+    limit?: number;
+    /** Inclusive start filter. */
+    "startsAt[gte]"?: string;
+    /** Order lifecycle state. */
+    status?: Paid.ListOrdersRequestStatus;
 }

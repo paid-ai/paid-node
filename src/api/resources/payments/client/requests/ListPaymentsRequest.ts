@@ -4,15 +4,33 @@ import type * as Paid from "../../../../index.js";
 
 /**
  * @example
- *     {}
+ *     {
+ *         customer: "cus_W4bT3c"
+ *     }
  */
 export interface ListPaymentsRequest {
+    /** More than this left to apply. `0` finds every payment with money left. */
+    "amountUnallocated[gt]"?: number;
+    /** At least this left to apply. */
+    "amountUnallocated[gte]"?: number;
+    /** Less than this left to apply. */
+    "amountUnallocated[lt]"?: number;
+    /** At most this left to apply. */
+    "amountUnallocated[lte]"?: number;
+    /** The `nextCursor` of the previous page. Omit it for the first page. */
+    cursor?: string;
+    /** Only this customer's payments: its `cus_` ID, your `externalId`, or one of its aliases. */
+    customer?: string;
+    /** How many objects to return, 1 to 100. Defaults to 10. */
     limit?: number;
-    offset?: number;
-    /** Filter by Paid customer ID. */
-    customerId?: string;
-    /** Filter by your external customer ID. */
-    externalCustomerId?: string;
-    /** Filter by payment status. */
+    /** Only payments made with this `pm_` payment method. */
+    paymentMethod?: string;
+    /** How the money moved, in the same values as a payment method's `type` (`card`, `bankTransfer`; an ACH credit and a wire are both `bankTransfer`), plus `check`, `cash` and `other`, which only recorded payments have. Expect new values. */
+    paymentMethodType?: Paid.ListPaymentsRequestPaymentMethodType;
+    /** Received at or after this time. */
+    "receivedAt[gte]"?: string;
+    /** Received before this time. */
+    "receivedAt[lt]"?: string;
+    /** `processing` while the processor works on a charge, `requiresAction` while the buyer owes a 3-D Secure step, `succeeded` once the money is in, `failed` when a charge didn't go through, `voided` once a recorded payment is voided. `failed` and `voided` are final. Expect new values. */
     status?: Paid.ListPaymentsRequestStatus;
 }

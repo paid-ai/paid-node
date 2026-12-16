@@ -3,10 +3,8 @@
 export const ListInvoicesRequestStatus = {
     Building: "building",
     Draft: "draft",
-    Pending: "pending",
-    Posted: "posted",
+    Finalized: "finalized",
+    Uncollectible: "uncollectible",
     Voided: "voided",
-    Canceled: "canceled",
-    Error: "error",
 } as const;
 export type ListInvoicesRequestStatus = (typeof ListInvoicesRequestStatus)[keyof typeof ListInvoicesRequestStatus];

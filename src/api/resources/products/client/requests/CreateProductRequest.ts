@@ -7,12 +7,18 @@
  *     }
  */
 export interface CreateProductRequest {
+    /** The resource name. */
     name: string;
-    /** What your customers see on invoices, up to 250 characters. Omit it or send null to use the product name. */
-    displayName?: string | null;
-    description?: string | null;
+    /** Available for new orders and checkout; defaults to true. */
     active?: boolean;
+    /** What the resource represents. */
+    description?: string | null;
+    /** What your customers see on invoices, credit notes, checkout and the portal; null uses the resource name. */
+    displayName?: string | null;
+    /** Your stable identifier, 1 to 255 characters after surrounding spaces are removed, unique across your products, archived ones included, and compared exactly, case included. Can't be cleared once set. */
+    externalId?: string;
+    /** String key-value pairs of your own, up to 500 characters per value. Always updatable. */
+    metadata?: Record<string, string>;
+    /** Your accounting or SKU code. */
     productCode?: string | null;
-    externalId?: string | null;
-    metadata?: Record<string, unknown> | null;
 }

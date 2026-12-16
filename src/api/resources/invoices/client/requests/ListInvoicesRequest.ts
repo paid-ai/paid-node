@@ -4,33 +4,42 @@ import type * as Paid from "../../../../index.js";
 
 /**
  * @example
- *     {}
+ *     {
+ *         currency: "usd",
+ *         customer: "cus_W4bT3c"
+ *     }
  */
 export interface ListInvoicesRequest {
-    limit?: number;
-    offset?: number;
-    /** Filter by customer ID. */
-    customerId?: string;
-    /** Filter by customer external ID. */
-    externalCustomerId?: string;
-    /** Filter by the order this invoice was generated from. */
-    orderId?: string;
-    /** Filter by invoice status. */
-    status?: Paid.ListInvoicesRequestStatus;
-    /** Filter by payment status. */
-    paymentStatus?: Paid.ListInvoicesRequestPaymentStatus;
-    /** Only invoices whose issue date is on or after this date. Accepts an ISO 8601 date or date-time. Date-only values (e.g. 2026-06-30) are treated as UTC; date-times without an explicit timezone offset are ambiguous, so include one (e.g. 2026-06-30T00:00:00-05:00) when precision matters. */
-    issueDateFrom?: string;
-    /** Only invoices whose issue date is on or before this date. Accepts an ISO 8601 date or date-time. Date-only values (e.g. 2026-06-30) are treated as UTC; date-times without an explicit timezone offset are ambiguous, so include one (e.g. 2026-06-30T00:00:00-05:00) when precision matters. */
-    issueDateTo?: string;
-    /** Only invoices whose due date is on or after this date. Invoices without a due date are not matched. Accepts an ISO 8601 date or date-time. Date-only values (e.g. 2026-06-30) are treated as UTC; date-times without an explicit timezone offset are ambiguous, so include one (e.g. 2026-06-30T00:00:00-05:00) when precision matters. */
-    dueDateFrom?: string;
-    /** Only invoices whose due date is on or before this date. Invoices without a due date are not matched. Accepts an ISO 8601 date or date-time. Date-only values (e.g. 2026-06-30) are treated as UTC; date-times without an explicit timezone offset are ambiguous, so include one (e.g. 2026-06-30T00:00:00-05:00) when precision matters. */
-    dueDateTo?: string;
-    /** Filter by the invoice number shown on the invoice, whether draft or posted (exact match). */
-    displayNumber?: string;
-    /** Filter by purchase order reference (exact match, whitespace-sensitive). */
-    purchaseOrderReference?: string;
-    /** Filter by invoice currency code (case-insensitive, e.g. USD). */
+    /** Only invoices with a line carrying this `adj_` adjustment's money, drafts included. Requires `Paid-Beta: adjustments=v1`. */
+    adjustment?: string;
+    /** Lowercase ISO 4217 currency code, e.g. `usd`. Must be enabled on your account. */
     currency?: string;
+    /** The `nextCursor` of the previous page. Omit it for the first page. */
+    cursor?: string;
+    /** Only this customer's invoices: its `cus_` ID, your `externalId`, or one of its aliases. */
+    customer?: string;
+    /** Due at or after this time. */
+    "dueAt[gte]"?: string;
+    /** Due before this time. */
+    "dueAt[lt]"?: string;
+    /** Issued at or after this time. */
+    "issuedAt[gte]"?: string;
+    /** Issued before this time. */
+    "issuedAt[lt]"?: string;
+    /** How many objects to return, 1 to 100. Defaults to 10. */
+    limit?: number;
+    /** The invoice with this number. */
+    number?: string;
+    /** Only this `ord_` order's invoices. */
+    order?: string;
+    /** `true` for overdue invoices only, `false` to omit them. */
+    overdue?: Paid.ListInvoicesRequestOverdue;
+    /** `paid` once nothing is owed, by payments or credit notes. `partiallyPaid` only once a payment was received: credit notes alone leave it `unpaid`, and show in `amounts.credited`. Expect new values. */
+    paymentStatus?: Paid.ListInvoicesRequestPaymentStatus;
+    /** Invoices with this purchase order number. */
+    purchaseOrderNumber?: string;
+    /** `order` when the billing run, an activation or an amendment built it from an order, `manual` when it was created with `invoices.create`. */
+    source?: Paid.ListInvoicesRequestSource;
+    /** `building` while a billing run adds its lines, then `draft` until finalized, then `finalized`. `uncollectible` once written off, `voided` once voided; `voided` is final. A `building` invoice can't be changed. Payment is `paymentStatus`, not this. Expect new values. */
+    status?: Paid.ListInvoicesRequestStatus;
 }

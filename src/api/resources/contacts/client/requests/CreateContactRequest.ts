@@ -5,18 +5,27 @@ import type * as Paid from "../../../../index.js";
 /**
  * @example
  *     {
- *         customerId: "customerId",
- *         email: "email"
+ *         customer: "cus_8HqL2xT",
+ *         email: "ap@northwind.example"
  *     }
  */
 export interface CreateContactRequest {
-    customerId: string;
-    firstName?: string;
-    lastName?: string;
+    /** The customer the contact belongs to. Requests take the `cus_` ID, your `externalId` or an alias; responses return the `cus_` ID. */
+    customer: string;
+    /** Where Paid sends invoices and alerts for this contact. */
     email: string;
+    address?: Paid.AddressInput | null;
+    /** Your ID for the contact, 1 to 255 characters, e.g. a CRM contact ID. Unique among contacts on your account, ignoring letter case. */
+    externalId?: string;
+    /** First name, used to greet the contact in emails. */
+    firstName?: string | null;
+    /** Last name. */
+    lastName?: string | null;
+    /** String key-value pairs of your own, up to 500 characters per value. Always updatable. */
+    metadata?: Record<string, string>;
+    /** Phone number. */
     phone?: string | null;
-    billingAddress?: Paid.ContactBillingAddress | null;
-    externalId?: string | null;
+    /** What the contact handles. Empty when the contact receives only what an order or invoice names it for. Defaults to empty. */
     roles?: CreateContactRequest.Roles.Item[];
 }
 
@@ -24,9 +33,10 @@ export namespace CreateContactRequest {
     export type Roles = Roles.Item[];
 
     export namespace Roles {
+        /** What the contact handles. `billing` and `accountsPayable` contacts receive invoices when an order or invoice names no `billingContacts`; `billing` contacts also receive billing alerts. More values may be added. */
         export const Item = {
-            Billing: "BILLING",
-            AccountsPayable: "ACCOUNTS_PAYABLE",
+            Billing: "billing",
+            AccountsPayable: "accountsPayable",
         } as const;
         export type Item = (typeof Item)[keyof typeof Item];
     }

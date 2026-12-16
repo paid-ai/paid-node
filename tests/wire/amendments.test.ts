@@ -5,1016 +5,613 @@ import { PaidClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
 describe("Amendments", () => {
-    test("getOrderAmendmentOptions (1)", async () => {
+    test("list (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            orderId: "orderId",
-            orderVersion: 1.1,
-            currency: "currency",
-            effectiveDate: "effectiveDate",
-            amendable: true,
-            notAmendableCode: "notAmendableCode",
-            notAmendableReason: "notAmendableReason",
-            lines: [
+            object: "list",
+            data: [
                 {
-                    orderLineId: "orderLineId",
-                    attributes: [
-                        {
-                            orderLineAttributeId: "orderLineAttributeId",
-                            state: { quantity: 1.1 },
-                            meteredUsage: true,
-                            intents: [
-                                {
-                                    kind: "updateQuantity",
-                                    axes: [
-                                        {
-                                            axis: "money",
-                                            relevance: "always",
-                                            options: [{ value: "none", isDefault: true, available: true }],
-                                        },
-                                    ],
-                                },
-                            ],
-                        },
+                    id: "amd_6Tg2Np",
+                    object: "amendment",
+                    createdAt: "2024-01-15T09:30:00Z",
+                    canceledAt: "2024-01-15T09:30:00Z",
+                    changes: [
+                        { type: "updateQuantity", updateQuantity: { line: "ordl_9Ws1Kd", quantity: 1 } },
+                        { type: "replacePrice", replacePrice: { line: "ordl_9Ws1Kd", price: "prc_pages_2027b" } },
                     ],
-                    intents: [
-                        {
-                            kind: "updateQuantity",
-                            axes: [
-                                {
-                                    axis: "money",
-                                    relevance: "always",
-                                    options: [{ value: "none", isDefault: true, available: true }],
-                                },
-                            ],
-                        },
-                    ],
-                    lockedReason: "lockedReason",
+                    effectiveAt: "2027-03-15T00:00:00Z",
+                    livemode: true,
+                    metadata: { dealId: "006Hs00001Qx" },
+                    order: "ord_5Kp2Wz",
+                    source: { type: "api" },
+                    status: "scheduled",
+                    versionAfter: 2,
                 },
             ],
-            addAttribute: {
-                axes: [
-                    {
-                        axis: "chargeStub",
-                        relevance: "always",
-                        appliesTo: [{}],
-                        options: [{ value: "none", isDefault: true }],
-                    },
-                ],
-            },
-            stubPeriodExists: true,
-            orderTerm: {
-                kind: "updateQuantity",
-                axes: [
-                    {
-                        axis: "money",
-                        relevance: "always",
-                        options: [{ value: "none", isDefault: true, available: true }],
-                    },
-                ],
-            },
-            currentPeriodEnd: "currentPeriodEnd",
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
         };
         server
             .mockEndpoint()
-            .get("/orders/orderId/amendments/options")
+            .get("/orders/ord_5Kp2Wz/amendments")
             .respondWith()
             .statusCode(200)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.amendments.getOrderAmendmentOptions({
-            orderId: "orderId",
-        });
-        expect(response).toEqual({
-            orderId: "orderId",
-            orderVersion: 1.1,
-            currency: "currency",
-            effectiveDate: "effectiveDate",
-            amendable: true,
-            notAmendableCode: "notAmendableCode",
-            notAmendableReason: "notAmendableReason",
-            lines: [
+        const expected = {
+            object: "list",
+            data: [
                 {
-                    orderLineId: "orderLineId",
-                    attributes: [
+                    id: "amd_6Tg2Np",
+                    object: "amendment",
+                    createdAt: "2024-01-15T09:30:00Z",
+                    canceledAt: "2024-01-15T09:30:00Z",
+                    changes: [
                         {
-                            orderLineAttributeId: "orderLineAttributeId",
-                            state: {
-                                quantity: 1.1,
+                            type: "updateQuantity",
+                            updateQuantity: {
+                                line: "ordl_9Ws1Kd",
+                                quantity: 1,
                             },
-                            meteredUsage: true,
-                            intents: [
-                                {
-                                    kind: "updateQuantity",
-                                    axes: [
-                                        {
-                                            relevance: "always",
-                                            options: [
-                                                {
-                                                    value: "none",
-                                                    isDefault: true,
-                                                    available: true,
-                                                },
-                                            ],
-                                            axis: "money",
-                                        },
-                                    ],
-                                },
-                            ],
                         },
-                    ],
-                    intents: [
                         {
-                            kind: "updateQuantity",
-                            axes: [
-                                {
-                                    relevance: "always",
-                                    options: [
-                                        {
-                                            value: "none",
-                                            isDefault: true,
-                                            available: true,
-                                        },
-                                    ],
-                                    axis: "money",
-                                },
-                            ],
+                            type: "replacePrice",
+                            replacePrice: {
+                                line: "ordl_9Ws1Kd",
+                                price: "prc_pages_2027b",
+                            },
                         },
                     ],
-                    lockedReason: "lockedReason",
+                    effectiveAt: "2027-03-15T00:00:00Z",
+                    livemode: true,
+                    metadata: {
+                        dealId: "006Hs00001Qx",
+                    },
+                    order: "ord_5Kp2Wz",
+                    source: {
+                        type: "api",
+                    },
+                    status: "scheduled",
+                    versionAfter: 2,
                 },
             ],
-            addAttribute: {
-                axes: [
-                    {
-                        relevance: "always",
-                        appliesTo: [{}],
-                        options: [
-                            {
-                                value: "none",
-                                isDefault: true,
-                            },
-                        ],
-                        axis: "chargeStub",
-                    },
-                ],
-            },
-            stubPeriodExists: true,
-            orderTerm: {
-                kind: "updateQuantity",
-                axes: [
-                    {
-                        relevance: "always",
-                        options: [
-                            {
-                                value: "none",
-                                isDefault: true,
-                                available: true,
-                            },
-                        ],
-                        axis: "money",
-                    },
-                ],
-            },
-            currentPeriodEnd: "currentPeriodEnd",
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
+        };
+        const page = await client.amendments.list({
+            order: "ord_5Kp2Wz",
         });
+
+        expect(expected.data).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.data).toEqual(nextPage.data);
     });
 
-    test("getOrderAmendmentOptions (2)", async () => {
+    test("list (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
         server
             .mockEndpoint()
-            .get("/orders/orderId/amendments/options")
+            .get("/orders/order/amendments")
             .respondWith()
             .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.amendments.getOrderAmendmentOptions({
-                orderId: "orderId",
+            return await client.amendments.list({
+                order: "order",
             });
         }).rejects.toThrow(Paid.BadRequestError);
     });
 
-    test("getOrderAmendmentOptions (3)", async () => {
+    test("list (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
         server
             .mockEndpoint()
-            .get("/orders/orderId/amendments/options")
+            .get("/orders/order/amendments")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.list({
+                order: "order",
+            });
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("list (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/orders/order/amendments")
             .respondWith()
             .statusCode(403)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.amendments.getOrderAmendmentOptions({
-                orderId: "orderId",
+            return await client.amendments.list({
+                order: "order",
             });
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("getOrderAmendmentOptions (4)", async () => {
+    test("list (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
         server
             .mockEndpoint()
-            .get("/orders/orderId/amendments/options")
+            .get("/orders/order/amendments")
             .respondWith()
             .statusCode(404)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.amendments.getOrderAmendmentOptions({
-                orderId: "orderId",
+            return await client.amendments.list({
+                order: "order",
             });
         }).rejects.toThrow(Paid.NotFoundError);
     });
 
-    test("getOrderAmendmentOptions (5)", async () => {
+    test("list (6)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
         server
             .mockEndpoint()
-            .get("/orders/orderId/amendments/options")
+            .get("/orders/order/amendments")
             .respondWith()
             .statusCode(409)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.amendments.getOrderAmendmentOptions({
-                orderId: "orderId",
+            return await client.amendments.list({
+                order: "order",
             });
         }).rejects.toThrow(Paid.ConflictError);
     });
 
-    test("getOrderAmendmentOptions (6)", async () => {
+    test("list (7)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
         server
             .mockEndpoint()
-            .get("/orders/orderId/amendments/options")
+            .get("/orders/order/amendments")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.list({
+                order: "order",
+            });
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("list (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/orders/order/amendments")
             .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.amendments.getOrderAmendmentOptions({
-                orderId: "orderId",
+            return await client.amendments.list({
+                order: "order",
             });
         }).rejects.toThrow(Paid.InternalServerError);
     });
 
-    test("previewOrderAmendment (1)", async () => {
+    test("list (9)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            orderVersion: 1,
-            intents: [{ type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 }],
-        };
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
         const rawResponseBody = {
-            planVersion: 1.1,
-            orderId: "orderId",
-            orderVersion: 1.1,
-            effectiveDate: "effectiveDate",
-            operations: {
-                ends: [{ orderLineAttributeId: "orderLineAttributeId", intentIndex: 1 }],
-                replaces: [{ orderLineAttributeId: "orderLineAttributeId", newQuantity: 1, intentIndex: 1 }],
-                copies: [{ orderLineAttributeId: "orderLineAttributeId", intentIndex: 1 }],
-                adds: [{ intentIndex: 1 }],
-                orderTerm: { newEndDate: "newEndDate", intentIndex: 1 },
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
             },
-            moneyEffects: [
-                {
-                    intentIndex: 1,
-                    kind: "prorationCredit",
-                    orderLineAttributeId: "orderLineAttributeId",
-                    orderLineId: "orderLineId",
-                    amountMinor: 1.1,
-                    currency: "currency",
-                    cycleStart: "cycleStart",
-                    cycleEnd: "cycleEnd",
-                    remainingDays: 1.1,
-                    totalDaysInCycle: 1.1,
-                    billing: "inline",
-                },
-            ],
-            creditEffects: [
-                {
-                    intentIndex: 1,
-                    kind: "endEntitlement",
-                    orderLineAttributeId: "orderLineAttributeId",
-                    at: "at",
-                    creditAmount: 1.1,
-                    hasInfiniteCredits: true,
-                },
-            ],
-            usageEffects: [{ intentIndex: 1, kind: "migrateSummaries", orderLineAttributeId: "orderLineAttributeId" }],
-            treatmentsResolved: [{ intentIndex: 1, axis: "money", value: "none", source: "request", reason: "reason" }],
-            stateDiff: [
-                {
-                    intentIndex: 1,
-                    change: "added",
-                    orderLineAttributeId: "orderLineAttributeId",
-                    orderLineId: "orderLineId",
-                    before: { quantity: 1.1 },
-                    after: { quantity: 1.1 },
-                    governsFrom: "governsFrom",
-                    nextInvoiceAt: "nextInvoiceAt",
-                },
-            ],
-            planHash: "planHash",
         };
         server
             .mockEndpoint()
-            .post("/orders/orderId/amendments/preview")
-            .jsonBody(rawRequestBody)
+            .get("/orders/order/amendments")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.list({
+                order: "order",
+            });
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
+    });
+
+    test("retrieve (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            id: "amd_6Tg2Np",
+            object: "amendment",
+            createdAt: "2024-01-15T09:30:00Z",
+            canceledAt: "2024-01-15T09:30:00Z",
+            changes: [
+                { type: "updateQuantity", updateQuantity: { line: "ordl_9Ws1Kd", quantity: 1 } },
+                { type: "replacePrice", replacePrice: { line: "ordl_9Ws1Kd", price: "prc_pages_2027b" } },
+            ],
+            effectiveAt: "2027-03-15T00:00:00Z",
+            livemode: true,
+            metadata: { dealId: "006Hs00001Qx" },
+            order: "ord_5Kp2Wz",
+            source: { type: "api" },
+            status: "scheduled",
+            versionAfter: 2,
+        };
+        server
+            .mockEndpoint()
+            .get("/orders/ord_5Kp2Wz/amendments/amd_6Tg2Np")
             .respondWith()
             .statusCode(200)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.amendments.previewOrderAmendment({
-            orderId: "orderId",
-            orderVersion: 1,
-            intents: [
+        const response = await client.amendments.retrieve({
+            order: "ord_5Kp2Wz",
+            amendment: "amd_6Tg2Np",
+        });
+        expect(response).toEqual({
+            id: "amd_6Tg2Np",
+            object: "amendment",
+            createdAt: "2024-01-15T09:30:00Z",
+            canceledAt: "2024-01-15T09:30:00Z",
+            changes: [
                 {
                     type: "updateQuantity",
-                    orderLineAttributeId: "orderLineAttributeId",
-                    newQuantity: 1,
+                    updateQuantity: {
+                        line: "ordl_9Ws1Kd",
+                        quantity: 1,
+                    },
+                },
+                {
+                    type: "replacePrice",
+                    replacePrice: {
+                        line: "ordl_9Ws1Kd",
+                        price: "prc_pages_2027b",
+                    },
                 },
             ],
-        });
-        expect(response).toEqual({
-            planVersion: 1.1,
-            orderId: "orderId",
-            orderVersion: 1.1,
-            effectiveDate: "effectiveDate",
-            operations: {
-                ends: [
-                    {
-                        orderLineAttributeId: "orderLineAttributeId",
-                        intentIndex: 1,
-                    },
-                ],
-                replaces: [
-                    {
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                        intentIndex: 1,
-                    },
-                ],
-                copies: [
-                    {
-                        orderLineAttributeId: "orderLineAttributeId",
-                        intentIndex: 1,
-                    },
-                ],
-                adds: [
-                    {
-                        intentIndex: 1,
-                    },
-                ],
-                orderTerm: {
-                    newEndDate: "newEndDate",
-                    intentIndex: 1,
-                },
+            effectiveAt: "2027-03-15T00:00:00Z",
+            livemode: true,
+            metadata: {
+                dealId: "006Hs00001Qx",
             },
-            moneyEffects: [
-                {
-                    intentIndex: 1,
-                    kind: "prorationCredit",
-                    orderLineAttributeId: "orderLineAttributeId",
-                    orderLineId: "orderLineId",
-                    amountMinor: 1.1,
-                    currency: "currency",
-                    cycleStart: "cycleStart",
-                    cycleEnd: "cycleEnd",
-                    remainingDays: 1.1,
-                    totalDaysInCycle: 1.1,
-                    billing: "inline",
-                },
-            ],
-            creditEffects: [
-                {
-                    intentIndex: 1,
-                    kind: "endEntitlement",
-                    orderLineAttributeId: "orderLineAttributeId",
-                    at: "at",
-                    creditAmount: 1.1,
-                    hasInfiniteCredits: true,
-                },
-            ],
-            usageEffects: [
-                {
-                    intentIndex: 1,
-                    kind: "migrateSummaries",
-                    orderLineAttributeId: "orderLineAttributeId",
-                },
-            ],
-            treatmentsResolved: [
-                {
-                    intentIndex: 1,
-                    axis: "money",
-                    value: "none",
-                    source: "request",
-                    reason: "reason",
-                },
-            ],
-            stateDiff: [
-                {
-                    intentIndex: 1,
-                    change: "added",
-                    orderLineAttributeId: "orderLineAttributeId",
-                    orderLineId: "orderLineId",
-                    before: {
-                        quantity: 1.1,
-                    },
-                    after: {
-                        quantity: 1.1,
-                    },
-                    governsFrom: "governsFrom",
-                    nextInvoiceAt: "nextInvoiceAt",
-                },
-            ],
-            planHash: "planHash",
+            order: "ord_5Kp2Wz",
+            source: {
+                type: "api",
+            },
+            status: "scheduled",
+            versionAfter: 2,
         });
     });
 
-    test("previewOrderAmendment (2)", async () => {
+    test("retrieve (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            orderVersion: 1,
-            intents: [
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-            ],
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/orderId/amendments/preview")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        await expect(async () => {
-            return await client.amendments.previewOrderAmendment({
-                orderId: "orderId",
-                orderVersion: 1,
-                intents: [
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                ],
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
-    });
-
-    test("previewOrderAmendment (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            orderVersion: 1,
-            intents: [
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-            ],
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/orderId/amendments/preview")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.amendments.previewOrderAmendment({
-                orderId: "orderId",
-                orderVersion: 1,
-                intents: [
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                ],
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("previewOrderAmendment (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            orderVersion: 1,
-            intents: [
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-            ],
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/orderId/amendments/preview")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.amendments.previewOrderAmendment({
-                orderId: "orderId",
-                orderVersion: 1,
-                intents: [
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                ],
-            });
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("previewOrderAmendment (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            orderVersion: 1,
-            intents: [
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-            ],
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/orderId/amendments/preview")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(409)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.amendments.previewOrderAmendment({
-                orderId: "orderId",
-                orderVersion: 1,
-                intents: [
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                ],
-            });
-        }).rejects.toThrow(Paid.ConflictError);
-    });
-
-    test("previewOrderAmendment (6)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            orderVersion: 1,
-            intents: [
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-            ],
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/orderId/amendments/preview")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.amendments.previewOrderAmendment({
-                orderId: "orderId",
-                orderVersion: 1,
-                intents: [
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                ],
-            });
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("executeOrderAmendment (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            orderVersion: 1,
-            intents: [{ type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 }],
-        };
         const rawResponseBody = {
-            orderId: "orderId",
-            amendmentId: "amendmentId",
-            version: 1.1,
-            effectiveDate: "effectiveDate",
-            endedLineIds: ["endedLineIds"],
-            createdLineIds: ["createdLineIds"],
-            plan: {
-                planVersion: 1.1,
-                orderId: "orderId",
-                orderVersion: 1.1,
-                effectiveDate: "effectiveDate",
-                operations: {
-                    ends: [{ orderLineAttributeId: "orderLineAttributeId", intentIndex: 1 }],
-                    replaces: [{ orderLineAttributeId: "orderLineAttributeId", newQuantity: 1, intentIndex: 1 }],
-                    copies: [{ orderLineAttributeId: "orderLineAttributeId", intentIndex: 1 }],
-                    adds: [{ intentIndex: 1 }],
-                    orderTerm: { newEndDate: "newEndDate", intentIndex: 1 },
-                },
-                moneyEffects: [
-                    {
-                        intentIndex: 1,
-                        kind: "prorationCredit",
-                        amountMinor: 1.1,
-                        currency: "currency",
-                        cycleStart: "cycleStart",
-                        cycleEnd: "cycleEnd",
-                        remainingDays: 1.1,
-                        totalDaysInCycle: 1.1,
-                        billing: "inline",
-                    },
-                ],
-                creditEffects: [{ intentIndex: 1, kind: "endEntitlement", at: "at" }],
-                usageEffects: [
-                    { intentIndex: 1, kind: "migrateSummaries", orderLineAttributeId: "orderLineAttributeId" },
-                ],
-                treatmentsResolved: [
-                    { intentIndex: 1, axis: "money", value: "none", source: "request", reason: "reason" },
-                ],
-                stateDiff: [{ intentIndex: 1, change: "added" }],
-                planHash: "planHash",
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
             },
         };
         server
             .mockEndpoint()
-            .post("/orders/orderId/amendments")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.amendments.executeOrderAmendment({
-            orderId: "orderId",
-            orderVersion: 1,
-            intents: [
-                {
-                    type: "updateQuantity",
-                    orderLineAttributeId: "orderLineAttributeId",
-                    newQuantity: 1,
-                },
-            ],
-        });
-        expect(response).toEqual({
-            orderId: "orderId",
-            amendmentId: "amendmentId",
-            version: 1.1,
-            effectiveDate: "effectiveDate",
-            endedLineIds: ["endedLineIds"],
-            createdLineIds: ["createdLineIds"],
-            plan: {
-                planVersion: 1.1,
-                orderId: "orderId",
-                orderVersion: 1.1,
-                effectiveDate: "effectiveDate",
-                operations: {
-                    ends: [
-                        {
-                            orderLineAttributeId: "orderLineAttributeId",
-                            intentIndex: 1,
-                        },
-                    ],
-                    replaces: [
-                        {
-                            orderLineAttributeId: "orderLineAttributeId",
-                            newQuantity: 1,
-                            intentIndex: 1,
-                        },
-                    ],
-                    copies: [
-                        {
-                            orderLineAttributeId: "orderLineAttributeId",
-                            intentIndex: 1,
-                        },
-                    ],
-                    adds: [
-                        {
-                            intentIndex: 1,
-                        },
-                    ],
-                    orderTerm: {
-                        newEndDate: "newEndDate",
-                        intentIndex: 1,
-                    },
-                },
-                moneyEffects: [
-                    {
-                        intentIndex: 1,
-                        kind: "prorationCredit",
-                        amountMinor: 1.1,
-                        currency: "currency",
-                        cycleStart: "cycleStart",
-                        cycleEnd: "cycleEnd",
-                        remainingDays: 1.1,
-                        totalDaysInCycle: 1.1,
-                        billing: "inline",
-                    },
-                ],
-                creditEffects: [
-                    {
-                        intentIndex: 1,
-                        kind: "endEntitlement",
-                        at: "at",
-                    },
-                ],
-                usageEffects: [
-                    {
-                        intentIndex: 1,
-                        kind: "migrateSummaries",
-                        orderLineAttributeId: "orderLineAttributeId",
-                    },
-                ],
-                treatmentsResolved: [
-                    {
-                        intentIndex: 1,
-                        axis: "money",
-                        value: "none",
-                        source: "request",
-                        reason: "reason",
-                    },
-                ],
-                stateDiff: [
-                    {
-                        intentIndex: 1,
-                        change: "added",
-                    },
-                ],
-                planHash: "planHash",
-            },
-        });
-    });
-
-    test("executeOrderAmendment (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            orderVersion: 1,
-            intents: [
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-            ],
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/orders/orderId/amendments")
-            .jsonBody(rawRequestBody)
+            .get("/orders/order/amendments/amendment")
             .respondWith()
             .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.amendments.executeOrderAmendment({
-                orderId: "orderId",
-                orderVersion: 1,
-                intents: [
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                ],
+            return await client.amendments.retrieve({
+                order: "order",
+                amendment: "amendment",
             });
         }).rejects.toThrow(Paid.BadRequestError);
     });
 
-    test("executeOrderAmendment (3)", async () => {
+    test("retrieve (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            orderVersion: 1,
-            intents: [
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-            ],
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        const rawResponseBody = { key: "value" };
         server
             .mockEndpoint()
-            .post("/orders/orderId/amendments")
-            .jsonBody(rawRequestBody)
+            .get("/orders/order/amendments/amendment")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.retrieve({
+                order: "order",
+                amendment: "amendment",
+            });
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("retrieve (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/orders/order/amendments/amendment")
             .respondWith()
             .statusCode(403)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.amendments.executeOrderAmendment({
-                orderId: "orderId",
-                orderVersion: 1,
-                intents: [
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                ],
+            return await client.amendments.retrieve({
+                order: "order",
+                amendment: "amendment",
             });
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("executeOrderAmendment (4)", async () => {
+    test("retrieve (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            orderVersion: 1,
-            intents: [
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-            ],
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        const rawResponseBody = { key: "value" };
         server
             .mockEndpoint()
-            .post("/orders/orderId/amendments")
-            .jsonBody(rawRequestBody)
+            .get("/orders/order/amendments/amendment")
             .respondWith()
             .statusCode(404)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.amendments.executeOrderAmendment({
-                orderId: "orderId",
-                orderVersion: 1,
-                intents: [
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                ],
+            return await client.amendments.retrieve({
+                order: "order",
+                amendment: "amendment",
             });
         }).rejects.toThrow(Paid.NotFoundError);
     });
 
-    test("executeOrderAmendment (5)", async () => {
+    test("retrieve (6)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            orderVersion: 1,
-            intents: [
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-            ],
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        const rawResponseBody = { key: "value" };
         server
             .mockEndpoint()
-            .post("/orders/orderId/amendments")
-            .jsonBody(rawRequestBody)
+            .get("/orders/order/amendments/amendment")
             .respondWith()
             .statusCode(409)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.amendments.executeOrderAmendment({
-                orderId: "orderId",
-                orderVersion: 1,
-                intents: [
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                ],
+            return await client.amendments.retrieve({
+                order: "order",
+                amendment: "amendment",
             });
         }).rejects.toThrow(Paid.ConflictError);
     });
 
-    test("executeOrderAmendment (6)", async () => {
+    test("retrieve (7)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            orderVersion: 1,
-            intents: [
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-                { type: "updateQuantity", orderLineAttributeId: "orderLineAttributeId", newQuantity: 1 },
-            ],
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        const rawResponseBody = { key: "value" };
         server
             .mockEndpoint()
-            .post("/orders/orderId/amendments")
-            .jsonBody(rawRequestBody)
+            .get("/orders/order/amendments/amendment")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.retrieve({
+                order: "order",
+                amendment: "amendment",
+            });
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("retrieve (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/orders/order/amendments/amendment")
             .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.amendments.executeOrderAmendment({
-                orderId: "orderId",
-                orderVersion: 1,
-                intents: [
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                    {
-                        type: "updateQuantity",
-                        orderLineAttributeId: "orderLineAttributeId",
-                        newQuantity: 1,
-                    },
-                ],
+            return await client.amendments.retrieve({
+                order: "order",
+                amendment: "amendment",
             });
         }).rejects.toThrow(Paid.InternalServerError);
+    });
+
+    test("retrieve (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/orders/order/amendments/amendment")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.retrieve({
+                order: "order",
+                amendment: "amendment",
+            });
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
     });
 });

@@ -2,27 +2,54 @@
 
 import type * as Paid from "../index.js";
 
+/**
+ * A person at a customer who receives its invoices or billing alerts.
+ */
 export interface Contact {
+    /** The contact's ID. Use it in an order's or invoice's `billingContacts`. */
     id: string;
-    customerId: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: string | null;
-    billingAddress?: Paid.ContactBillingAddress | null;
-    externalId: string | null;
-    roles: Contact.Roles.Item[];
+    /** The type of object. Always `contact`. */
+    object: Contact.Object_;
+    /** When the object was created. */
     createdAt: string;
+    address: Paid.Address | null;
+    /** When the contact was archived, or null. An archived contact stays on the orders and invoices that name it but receives nothing, and can't be added to new ones. */
+    archivedAt: string | null;
+    /** The `cus_` ID of the customer the contact belongs to. */
+    customer: string;
+    /** Where Paid sends invoices and alerts for this contact. */
+    email: string;
+    /** Your ID for the contact, 1 to 255 characters, e.g. a CRM contact ID. Unique among contacts on your account, ignoring letter case. */
+    externalId: string | null;
+    /** First name, used to greet the contact in emails. */
+    firstName: string | null;
+    /** Last name. */
+    lastName: string | null;
+    /** `true` for an object on a live account, `false` on a test account. */
+    livemode: boolean;
+    /** String key-value pairs of your own, up to 500 characters per value. Always updatable. */
+    metadata: Record<string, string>;
+    /** Phone number. */
+    phone: string | null;
+    /** What the contact handles. Empty when the contact receives only what an order or invoice names it for. */
+    roles: Contact.Roles.Item[];
+    /** When the object was last changed. */
     updatedAt: string;
 }
 
 export namespace Contact {
+    /** The type of object. Always `contact`. */
+    export const Object_ = {
+        Contact: "contact",
+    } as const;
+    export type Object_ = (typeof Object_)[keyof typeof Object_];
     export type Roles = Roles.Item[];
 
     export namespace Roles {
+        /** What the contact handles. `billing` and `accountsPayable` contacts receive invoices when an order or invoice names no `billingContacts`; `billing` contacts also receive billing alerts. More values may be added. */
         export const Item = {
-            Billing: "BILLING",
-            AccountsPayable: "ACCOUNTS_PAYABLE",
+            Billing: "billing",
+            AccountsPayable: "accountsPayable",
         } as const;
         export type Item = (typeof Item)[keyof typeof Item];
     }

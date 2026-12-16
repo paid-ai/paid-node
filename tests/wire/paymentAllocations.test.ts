@@ -5,376 +5,546 @@ import { PaidClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
 describe("PaymentAllocations", () => {
-    test("listPaymentAllocations (1)", async () => {
+    test("list (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
+            object: "list",
             data: [
                 {
-                    id: "id",
-                    paymentId: "pay_1234abcd",
-                    invoiceId: "inv_1234abcd",
-                    invoiceLineId: "invoiceLineId",
-                    amount: 15000,
-                    currency: "USD",
-                    type: "type",
-                    status: "status",
-                    allocationDate: "2024-01-15T09:30:00Z",
+                    id: "palloc_2Hn6Tc",
+                    object: "paymentAllocation",
                     createdAt: "2024-01-15T09:30:00Z",
+                    amount: 50000,
+                    currency: "usd",
+                    invoice: "inv_3Sa90Kd",
+                    livemode: true,
+                    metadata: { crmId: "0015g00000XyZ" },
+                    payment: "pay_7Lq2Xn",
+                    status: "active",
+                    updatedAt: "2024-01-15T09:30:00Z",
+                    voidedAt: "2024-01-15T09:30:00Z",
                 },
             ],
-            pagination: { limit: 1, offset: 1, total: 1, hasMore: true },
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
         };
         server
             .mockEndpoint()
-            .get("/payment-allocations/")
+            .get("/payment-allocations")
             .respondWith()
             .statusCode(200)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.paymentAllocations.listPaymentAllocations({
-            paymentId: "pay_1234abcd",
-            invoiceId: "inv_1234abcd",
-        });
-        expect(response).toEqual({
+        const expected = {
+            object: "list",
             data: [
                 {
-                    id: "id",
-                    paymentId: "pay_1234abcd",
-                    invoiceId: "inv_1234abcd",
-                    invoiceLineId: "invoiceLineId",
-                    amount: 15000,
-                    currency: "USD",
-                    type: "type",
-                    status: "status",
-                    allocationDate: "2024-01-15T09:30:00Z",
+                    id: "palloc_2Hn6Tc",
+                    object: "paymentAllocation",
                     createdAt: "2024-01-15T09:30:00Z",
+                    amount: 50000,
+                    currency: "usd",
+                    invoice: "inv_3Sa90Kd",
+                    livemode: true,
+                    metadata: {
+                        crmId: "0015g00000XyZ",
+                    },
+                    payment: "pay_7Lq2Xn",
+                    status: "active",
+                    updatedAt: "2024-01-15T09:30:00Z",
+                    voidedAt: "2024-01-15T09:30:00Z",
                 },
             ],
-            pagination: {
-                limit: 1,
-                offset: 1,
-                total: 1,
-                hasMore: true,
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
+        };
+        const page = await client.paymentAllocations.list();
+
+        expect(expected.data).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.data).toEqual(nextPage.data);
+    });
+
+    test("list (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
             },
-        });
-    });
-
-    test("listPaymentAllocations (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
+        };
         server
             .mockEndpoint()
-            .get("/payment-allocations/")
+            .get("/payment-allocations")
             .respondWith()
             .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.paymentAllocations.listPaymentAllocations();
+            return await client.paymentAllocations.list();
         }).rejects.toThrow(Paid.BadRequestError);
     });
 
-    test("listPaymentAllocations (3)", async () => {
+    test("list (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/payment-allocations/")
-            .respondWith()
-            .statusCode(403)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.paymentAllocations.listPaymentAllocations();
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("listPaymentAllocations (4)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/payment-allocations/")
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.paymentAllocations.listPaymentAllocations();
-        }).rejects.toThrow(Paid.NotFoundError);
-    });
-
-    test("listPaymentAllocations (5)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .get("/payment-allocations/")
-            .respondWith()
-            .statusCode(500)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.paymentAllocations.listPaymentAllocations();
-        }).rejects.toThrow(Paid.InternalServerError);
-    });
-
-    test("createPaymentAllocation (1)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            paymentId: "pay_1234abcd",
-            allocations: [{ invoiceLineId: "invoiceLineId", amount: 15000 }],
-        };
         const rawResponseBody = {
-            data: [
-                {
-                    id: "id",
-                    paymentId: "pay_1234abcd",
-                    invoiceId: "inv_1234abcd",
-                    invoiceLineId: "invoiceLineId",
-                    amount: 15000,
-                    currency: "USD",
-                    type: "type",
-                    status: "status",
-                    allocationDate: "2024-01-15T09:30:00Z",
-                    createdAt: "2024-01-15T09:30:00Z",
-                },
-            ],
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
         server
             .mockEndpoint()
-            .post("/payment-allocations/")
-            .jsonBody(rawRequestBody)
+            .get("/payment-allocations")
             .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.paymentAllocations.createPaymentAllocation({
-            paymentId: "pay_1234abcd",
-            allocations: [
-                {
-                    invoiceLineId: "invoiceLineId",
-                    amount: 15000,
-                },
-            ],
-        });
-        expect(response).toEqual({
-            data: [
-                {
-                    id: "id",
-                    paymentId: "pay_1234abcd",
-                    invoiceId: "inv_1234abcd",
-                    invoiceLineId: "invoiceLineId",
-                    amount: 15000,
-                    currency: "USD",
-                    type: "type",
-                    status: "status",
-                    allocationDate: "2024-01-15T09:30:00Z",
-                    createdAt: "2024-01-15T09:30:00Z",
-                },
-            ],
-        });
-    });
-
-    test("createPaymentAllocation (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            paymentId: "x",
-            allocations: [
-                { invoiceLineId: "x", amount: 1 },
-                { invoiceLineId: "x", amount: 1 },
-            ],
-        };
-        const rawResponseBody = { key: "value" };
-        server
-            .mockEndpoint()
-            .post("/payment-allocations/")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
+            .statusCode(401)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.paymentAllocations.createPaymentAllocation({
-                paymentId: "x",
-                allocations: [
-                    {
-                        invoiceLineId: "x",
-                        amount: 1,
-                    },
-                    {
-                        invoiceLineId: "x",
-                        amount: 1,
-                    },
-                ],
-            });
-        }).rejects.toThrow(Paid.BadRequestError);
+            return await client.paymentAllocations.list();
+        }).rejects.toThrow(Paid.UnauthorizedError);
     });
 
-    test("createPaymentAllocation (3)", async () => {
+    test("list (4)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            paymentId: "x",
-            allocations: [
-                { invoiceLineId: "x", amount: 1 },
-                { invoiceLineId: "x", amount: 1 },
-            ],
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        const rawResponseBody = { key: "value" };
         server
             .mockEndpoint()
-            .post("/payment-allocations/")
-            .jsonBody(rawRequestBody)
+            .get("/payment-allocations")
             .respondWith()
             .statusCode(403)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.paymentAllocations.createPaymentAllocation({
-                paymentId: "x",
-                allocations: [
-                    {
-                        invoiceLineId: "x",
-                        amount: 1,
-                    },
-                    {
-                        invoiceLineId: "x",
-                        amount: 1,
-                    },
-                ],
-            });
+            return await client.paymentAllocations.list();
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("createPaymentAllocation (4)", async () => {
+    test("list (5)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            paymentId: "x",
-            allocations: [
-                { invoiceLineId: "x", amount: 1 },
-                { invoiceLineId: "x", amount: 1 },
-            ],
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        const rawResponseBody = { key: "value" };
         server
             .mockEndpoint()
-            .post("/payment-allocations/")
-            .jsonBody(rawRequestBody)
+            .get("/payment-allocations")
             .respondWith()
             .statusCode(404)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.paymentAllocations.createPaymentAllocation({
-                paymentId: "x",
-                allocations: [
-                    {
-                        invoiceLineId: "x",
-                        amount: 1,
-                    },
-                    {
-                        invoiceLineId: "x",
-                        amount: 1,
-                    },
-                ],
-            });
+            return await client.paymentAllocations.list();
         }).rejects.toThrow(Paid.NotFoundError);
     });
 
-    test("createPaymentAllocation (5)", async () => {
+    test("list (6)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            paymentId: "x",
-            allocations: [
-                { invoiceLineId: "x", amount: 1 },
-                { invoiceLineId: "x", amount: 1 },
-            ],
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        const rawResponseBody = { key: "value" };
         server
             .mockEndpoint()
-            .post("/payment-allocations/")
-            .jsonBody(rawRequestBody)
+            .get("/payment-allocations")
             .respondWith()
             .statusCode(409)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.paymentAllocations.createPaymentAllocation({
-                paymentId: "x",
-                allocations: [
-                    {
-                        invoiceLineId: "x",
-                        amount: 1,
-                    },
-                    {
-                        invoiceLineId: "x",
-                        amount: 1,
-                    },
-                ],
-            });
+            return await client.paymentAllocations.list();
         }).rejects.toThrow(Paid.ConflictError);
     });
 
-    test("createPaymentAllocation (6)", async () => {
+    test("list (7)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {
-            paymentId: "x",
-            allocations: [
-                { invoiceLineId: "x", amount: 1 },
-                { invoiceLineId: "x", amount: 1 },
-            ],
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        const rawResponseBody = { key: "value" };
         server
             .mockEndpoint()
-            .post("/payment-allocations/")
-            .jsonBody(rawRequestBody)
+            .get("/payment-allocations")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentAllocations.list();
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("list (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-allocations")
             .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.paymentAllocations.createPaymentAllocation({
-                paymentId: "x",
-                allocations: [
-                    {
-                        invoiceLineId: "x",
-                        amount: 1,
-                    },
-                    {
-                        invoiceLineId: "x",
-                        amount: 1,
-                    },
-                ],
+            return await client.paymentAllocations.list();
+        }).rejects.toThrow(Paid.InternalServerError);
+    });
+
+    test("list (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-allocations")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentAllocations.list();
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
+    });
+
+    test("retrieve (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            id: "palloc_2Hn6Tc",
+            object: "paymentAllocation",
+            createdAt: "2024-01-15T09:30:00Z",
+            amount: 50000,
+            currency: "usd",
+            invoice: "inv_3Sa90Kd",
+            livemode: true,
+            metadata: { crmId: "0015g00000XyZ" },
+            payment: "pay_7Lq2Xn",
+            status: "active",
+            updatedAt: "2024-01-15T09:30:00Z",
+            voidedAt: "2024-01-15T09:30:00Z",
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-allocations/paymentAllocation")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.paymentAllocations.retrieve({
+            paymentAllocation: "paymentAllocation",
+        });
+        expect(response).toEqual({
+            id: "palloc_2Hn6Tc",
+            object: "paymentAllocation",
+            createdAt: "2024-01-15T09:30:00Z",
+            amount: 50000,
+            currency: "usd",
+            invoice: "inv_3Sa90Kd",
+            livemode: true,
+            metadata: {
+                crmId: "0015g00000XyZ",
+            },
+            payment: "pay_7Lq2Xn",
+            status: "active",
+            updatedAt: "2024-01-15T09:30:00Z",
+            voidedAt: "2024-01-15T09:30:00Z",
+        });
+    });
+
+    test("retrieve (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-allocations/paymentAllocation")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentAllocations.retrieve({
+                paymentAllocation: "paymentAllocation",
+            });
+        }).rejects.toThrow(Paid.BadRequestError);
+    });
+
+    test("retrieve (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-allocations/paymentAllocation")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentAllocations.retrieve({
+                paymentAllocation: "paymentAllocation",
+            });
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("retrieve (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-allocations/paymentAllocation")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentAllocations.retrieve({
+                paymentAllocation: "paymentAllocation",
+            });
+        }).rejects.toThrow(Paid.ForbiddenError);
+    });
+
+    test("retrieve (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-allocations/paymentAllocation")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentAllocations.retrieve({
+                paymentAllocation: "paymentAllocation",
+            });
+        }).rejects.toThrow(Paid.NotFoundError);
+    });
+
+    test("retrieve (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-allocations/paymentAllocation")
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentAllocations.retrieve({
+                paymentAllocation: "paymentAllocation",
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("retrieve (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-allocations/paymentAllocation")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentAllocations.retrieve({
+                paymentAllocation: "paymentAllocation",
+            });
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("retrieve (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-allocations/paymentAllocation")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentAllocations.retrieve({
+                paymentAllocation: "paymentAllocation",
             });
         }).rejects.toThrow(Paid.InternalServerError);
+    });
+
+    test("retrieve (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/payment-allocations/paymentAllocation")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.paymentAllocations.retrieve({
+                paymentAllocation: "paymentAllocation",
+            });
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
     });
 });

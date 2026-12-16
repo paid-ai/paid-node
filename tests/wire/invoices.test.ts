@@ -5,524 +5,2707 @@ import { PaidClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
 describe("Invoices", () => {
-    test("listInvoices (1)", async () => {
+    test("list (1)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
+            object: "list",
             data: [
                 {
-                    id: "id",
-                    displayNumber: "displayNumber",
-                    orderId: "orderId",
-                    customerId: "customerId",
-                    status: "building",
-                    paymentStatus: "pending",
-                    source: "order_based",
-                    startDate: "2024-01-15T09:30:00Z",
-                    endDate: "2024-01-15T09:30:00Z",
-                    issueDate: "2024-01-15T09:30:00Z",
-                    postedDate: "2024-01-15T09:30:00Z",
-                    dueDate: "2024-01-15T09:30:00Z",
-                    currency: "currency",
-                    taxAmount: 1.1,
-                    taxRate: 1.1,
-                    taxStatus: "not_applicable",
-                    invoiceTotalExcludingTax: 1.1,
-                    invoiceTotal: 1.1,
-                    amountDue: 1.1,
-                    amountPaid: 1.1,
-                    amountRemaining: 1.1,
-                    creditNotesTotal: 1.1,
-                    metadata: { key: "value" },
+                    id: "inv_7Rk2Pd",
+                    object: "invoice",
                     createdAt: "2024-01-15T09:30:00Z",
-                    updatedAt: "2024-01-15T09:30:00Z",
-                    paymentLink: "paymentLink",
-                    publicUrlToken: "publicUrlToken",
-                    taxExempt: true,
-                    billingContactId: "billingContactId",
-                    purchaseOrderReference: "purchaseOrderReference",
-                },
-            ],
-            pagination: { limit: 1, offset: 1, total: 1, hasMore: true },
-        };
-        server.mockEndpoint().get("/invoices/").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
-
-        const response = await client.invoices.listInvoices();
-        expect(response).toEqual({
-            data: [
-                {
-                    id: "id",
-                    displayNumber: "displayNumber",
-                    orderId: "orderId",
-                    customerId: "customerId",
-                    status: "building",
-                    paymentStatus: "pending",
-                    source: "order_based",
-                    startDate: "2024-01-15T09:30:00Z",
-                    endDate: "2024-01-15T09:30:00Z",
-                    issueDate: "2024-01-15T09:30:00Z",
-                    postedDate: "2024-01-15T09:30:00Z",
-                    dueDate: "2024-01-15T09:30:00Z",
-                    currency: "currency",
-                    taxAmount: 1.1,
-                    taxRate: 1.1,
-                    taxStatus: "not_applicable",
-                    invoiceTotalExcludingTax: 1.1,
-                    invoiceTotal: 1.1,
-                    amountDue: 1.1,
-                    amountPaid: 1.1,
-                    amountRemaining: 1.1,
-                    creditNotesTotal: 1.1,
-                    metadata: {
-                        key: "value",
+                    amounts: {
+                        credited: 0,
+                        discounts: 0,
+                        paid: 0,
+                        remaining: 0,
+                        subtotal: 0,
+                        subtotalBeforeDiscounts: 0,
+                        tax: 0,
+                        total: 0,
                     },
-                    createdAt: "2024-01-15T09:30:00Z",
+                    billingContacts: ["con_4Ld8Qe"],
+                    currency: "usd",
+                    customer: "cus_9Aa2Bc",
+                    documents: {
+                        hostedUrl: "https://pay.paid.ai/i/7f3c9a",
+                        pdfUrl: "https://pay.paid.ai/i/7f3c9a/pdf",
+                        ublUrl: null,
+                    },
+                    dueAt: "2024-01-15T09:30:00Z",
+                    issuedAt: "2024-01-15T09:30:00Z",
+                    lineCount: 3,
+                    livemode: true,
+                    markedUncollectibleAt: "2024-01-15T09:30:00Z",
+                    metadata: { crmId: "0015g00000XyZ" },
+                    number: "INV-0142",
+                    order: "ord_5Kp2Wz",
+                    overdue: false,
+                    paidAt: "2024-01-15T09:30:00Z",
+                    paymentStatus: "unpaid",
+                    paymentTerms: "dueOnReceipt",
+                    period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                    purchaseOrderNumber: "PO-88213",
+                    sentAt: "2024-01-15T09:30:00Z",
+                    source: "order",
+                    status: "building",
+                    tax: {
+                        breakdown: [
+                            {
+                                amount: 0,
+                                jurisdiction: "State",
+                                name: "New York State and City sales tax",
+                                rate: "8.875",
+                                taxableAmount: 1093150,
+                            },
+                        ],
+                        exempt: false,
+                        status: "notApplicable",
+                    },
                     updatedAt: "2024-01-15T09:30:00Z",
-                    paymentLink: "paymentLink",
-                    publicUrlToken: "publicUrlToken",
-                    taxExempt: true,
-                    billingContactId: "billingContactId",
-                    purchaseOrderReference: "purchaseOrderReference",
+                    voidedAt: "2024-01-15T09:30:00Z",
+                    issuesAt: "2024-01-15T09:30:00Z",
                 },
             ],
-            pagination: {
-                limit: 1,
-                offset: 1,
-                total: 1,
-                hasMore: true,
-            },
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
+        };
+        server.mockEndpoint().get("/invoices").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const expected = {
+            object: "list",
+            data: [
+                {
+                    id: "inv_7Rk2Pd",
+                    object: "invoice",
+                    createdAt: "2024-01-15T09:30:00Z",
+                    amounts: {
+                        credited: 0,
+                        discounts: 0,
+                        paid: 0,
+                        remaining: 0,
+                        subtotal: 0,
+                        subtotalBeforeDiscounts: 0,
+                        tax: 0,
+                        total: 0,
+                    },
+                    billingContacts: ["con_4Ld8Qe"],
+                    currency: "usd",
+                    customer: "cus_9Aa2Bc",
+                    documents: {
+                        hostedUrl: "https://pay.paid.ai/i/7f3c9a",
+                        pdfUrl: "https://pay.paid.ai/i/7f3c9a/pdf",
+                        ublUrl: null,
+                    },
+                    dueAt: "2024-01-15T09:30:00Z",
+                    issuedAt: "2024-01-15T09:30:00Z",
+                    lineCount: 3,
+                    livemode: true,
+                    markedUncollectibleAt: "2024-01-15T09:30:00Z",
+                    metadata: {
+                        crmId: "0015g00000XyZ",
+                    },
+                    number: "INV-0142",
+                    order: "ord_5Kp2Wz",
+                    overdue: false,
+                    paidAt: "2024-01-15T09:30:00Z",
+                    paymentStatus: "unpaid",
+                    paymentTerms: "dueOnReceipt",
+                    period: {
+                        endsAt: "2024-01-15T09:30:00Z",
+                        startsAt: "2024-01-15T09:30:00Z",
+                    },
+                    purchaseOrderNumber: "PO-88213",
+                    sentAt: "2024-01-15T09:30:00Z",
+                    source: "order",
+                    status: "building",
+                    tax: {
+                        breakdown: [
+                            {
+                                amount: 0,
+                                jurisdiction: "State",
+                                name: "New York State and City sales tax",
+                                rate: "8.875",
+                                taxableAmount: 1093150,
+                            },
+                        ],
+                        exempt: false,
+                        status: "notApplicable",
+                    },
+                    updatedAt: "2024-01-15T09:30:00Z",
+                    voidedAt: "2024-01-15T09:30:00Z",
+                    issuesAt: "2024-01-15T09:30:00Z",
+                },
+            ],
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
+        };
+        const page = await client.invoices.list({
+            currency: "usd",
+            customer: "cus_W4bT3c",
         });
+
+        expect(expected.data).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.data).toEqual(nextPage.data);
     });
 
-    test("listInvoices (2)", async () => {
+    test("list (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/invoices/").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.invoices.listInvoices();
+            return await client.invoices.list();
         }).rejects.toThrow(Paid.BadRequestError);
     });
 
-    test("listInvoices (3)", async () => {
+    test("list (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/invoices/").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.invoices.listInvoices();
+            return await client.invoices.list();
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("list (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices").respondWith().statusCode(402).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.list();
+        }).rejects.toThrow(Paid.PaymentRequiredError);
+    });
+
+    test("list (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.list();
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("listInvoices (4)", async () => {
+    test("list (6)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/invoices/").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.invoices.listInvoices();
+            return await client.invoices.list();
+        }).rejects.toThrow(Paid.NotFoundError);
+    });
+
+    test("list (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices").respondWith().statusCode(409).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.list();
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("list (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.list();
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("list (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.list();
         }).rejects.toThrow(Paid.InternalServerError);
     });
 
-    test("getInvoiceById (1)", async () => {
+    test("list (10)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            id: "id",
-            displayNumber: "displayNumber",
-            orderId: "orderId",
-            customerId: "customerId",
-            status: "building",
-            paymentStatus: "pending",
-            source: "order_based",
-            startDate: "2024-01-15T09:30:00Z",
-            endDate: "2024-01-15T09:30:00Z",
-            issueDate: "2024-01-15T09:30:00Z",
-            postedDate: "2024-01-15T09:30:00Z",
-            dueDate: "2024-01-15T09:30:00Z",
-            currency: "currency",
-            taxAmount: 1.1,
-            taxRate: 1.1,
-            taxStatus: "not_applicable",
-            invoiceTotalExcludingTax: 1.1,
-            invoiceTotal: 1.1,
-            amountDue: 1.1,
-            amountPaid: 1.1,
-            amountRemaining: 1.1,
-            creditNotesTotal: 1.1,
-            metadata: { key: "value" },
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-            paymentLink: "paymentLink",
-            publicUrlToken: "publicUrlToken",
-            taxExempt: true,
-            billingContactId: "billingContactId",
-            purchaseOrderReference: "purchaseOrderReference",
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
         };
-        server.mockEndpoint().get("/invoices/id").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+        server.mockEndpoint().get("/invoices").respondWith().statusCode(502).jsonBody(rawResponseBody).build();
 
-        const response = await client.invoices.getInvoiceById({
-            id: "id",
+        await expect(async () => {
+            return await client.invoices.list();
+        }).rejects.toThrow(Paid.BadGatewayError);
+    });
+
+    test("list (11)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices").respondWith().statusCode(503).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.list();
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
+    });
+
+    test("preview (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            object: "invoicePreview",
+            amounts: {
+                credited: 0,
+                discounts: 0,
+                paid: 0,
+                remaining: 0,
+                subtotal: 0,
+                subtotalBeforeDiscounts: 0,
+                tax: 0,
+                total: 0,
+            },
+            billingContacts: ["con_4Ld8Qe"],
+            currency: "usd",
+            customer: "cus_9Aa2Bc",
+            dueAt: "2024-01-15T09:30:00Z",
+            lines: [
+                {
+                    object: "invoicePreviewLine",
+                    amounts: { beforeDiscounts: 0, credited: 0, discounts: 0, subtotal: 0, tax: 0, total: 0 },
+                    commit: "commit",
+                    description: "Contract review pages (2027 MSA)",
+                    discounts: [{ amount: 0, label: "Negotiated discount" }],
+                    orderLine: "ordl_3Hq8Ta",
+                    per: "per",
+                    period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                    price: "price",
+                    product: "prod_8Vb3Nq",
+                    quantity: "41250",
+                    rateCard: "rateCard",
+                    taxCode: "txcd_10000000",
+                    type: "usage",
+                    unitAmount: "unitAmount",
+                    calculation: {
+                        periodTotal: {
+                            amount: { amount: 1, currency: "usd" },
+                            cause: ["cause"],
+                            included: { unit: "month", value: "1" },
+                            minimum: { unit: "month", value: "1" },
+                            modifiers: [
+                                {
+                                    amount: { amount: "-12.5", currency: "usd" },
+                                    baseAmount: { amount: "-12.5", currency: "usd" },
+                                    modifiers: ["modifiers"],
+                                    multiply: "1000",
+                                    quantity: { unit: "month", value: "1" },
+                                },
+                            ],
+                            per: { unit: "month", value: "1" },
+                            period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                            proration: {
+                                amount: { amount: 1, currency: "usd" },
+                                days: 1,
+                                endsAt: "2024-01-15T09:30:00Z",
+                                periodDays: 1,
+                                rounding: "halfUp",
+                                startsAt: "2024-01-15T09:30:00Z",
+                                fullAmount: { amount: "amount", currency: "usd" },
+                            },
+                            quantity: { unit: "month", value: "1" },
+                            tiered: {
+                                cause: ["cause"],
+                                mode: "graduated",
+                                notApplied: {
+                                    included: { unit: "month", value: "1" },
+                                    minimum: { unit: "month", value: "1" },
+                                },
+                                per: { unit: "month", value: "1" },
+                                tiers: [
+                                    {
+                                        amount: { amount: "-12.5", currency: "usd" },
+                                        flatAmount: { amount: "-12.5", currency: "usd" },
+                                        instances: null,
+                                        quantity: { unit: "month", value: "1" },
+                                        unitAmount: { amount: "-12.5", currency: "usd" },
+                                        upTo: { unit: "month", value: "1" },
+                                    },
+                                ],
+                            },
+                            unitAmount: { amount: "-12.5", currency: "usd" },
+                            appliedTo: { amount: { amount: "-12.5", currency: "usd" }, multiply: "multiply" },
+                            minimumCharge: { amount: "amount", currency: "usd" },
+                            minimumChargeTopUp: { amount: "amount", currency: "usd" },
+                            rawQuantity: { unit: "month", value: "1" },
+                        },
+                        thisLine: { amount: 1, currency: "usd" },
+                    },
+                    calculationUnavailableReason: "calculationUnavailableReason",
+                    fee: "fee_7Lw2Kd",
+                    modifiers: ["off_peak"],
+                    rate: "contract_review",
+                    rateCardVersion: 2,
+                    servicePeriod: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                    target: {
+                        measure: "requests",
+                        meter: "requests",
+                        match: [{ op: "eq", dimension: "endpoint", value: "search" }],
+                    },
+                    usageLine: "usageLine",
+                },
+            ],
+            order: "ord_5Kp2Wz",
+            overdue: false,
+            paymentStatus: "unpaid",
+            paymentTerms: "dueOnReceipt",
+            period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+            purchaseOrderNumber: "PO-88213",
+            source: "order",
+            status: "building",
+            tax: {
+                breakdown: [
+                    {
+                        amount: 0,
+                        jurisdiction: "State",
+                        name: "New York State and City sales tax",
+                        rate: "8.875",
+                        taxableAmount: 1093150,
+                    },
+                ],
+                exempt: false,
+                status: "notApplicable",
+            },
+            asOf: "2024-01-15T09:30:00Z",
+            issuesAt: "2024-01-15T09:30:00Z",
+            usageNotIncluded: [
+                {
+                    type: "laterInvoice",
+                    laterInvoice: {
+                        asOf: "2024-01-15T09:30:00Z",
+                        billsAt: "2024-01-15T09:30:00Z",
+                        currency: "usd",
+                        lines: [
+                            {
+                                object: "invoicePreviewLine",
+                                amounts: {
+                                    beforeDiscounts: 0,
+                                    credited: 0,
+                                    discounts: 0,
+                                    subtotal: 0,
+                                    tax: 0,
+                                    total: 0,
+                                },
+                                commit: null,
+                                description: "Contract review pages (2027 MSA)",
+                                discounts: [{ amount: 0, label: "Negotiated discount" }],
+                                orderLine: "ordl_3Hq8Ta",
+                                per: null,
+                                period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                                price: null,
+                                product: "prod_8Vb3Nq",
+                                quantity: "41250",
+                                rateCard: null,
+                                taxCode: "txcd_10000000",
+                                type: "usage",
+                                unitAmount: null,
+                                calculation: {
+                                    periodTotal: {
+                                        amount: { amount: 1, currency: "usd" },
+                                        cause: ["cause"],
+                                        included: { unit: "month", value: "1" },
+                                        minimum: { unit: "month", value: "1" },
+                                        modifiers: [
+                                            {
+                                                amount: { amount: "-12.5", currency: "usd" },
+                                                baseAmount: { amount: "-12.5", currency: "usd" },
+                                                modifiers: ["modifiers"],
+                                                multiply: "1000",
+                                                quantity: { unit: "month", value: "1" },
+                                            },
+                                        ],
+                                        per: { unit: "month", value: "1" },
+                                        period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                                        proration: {
+                                            amount: { amount: 1, currency: "usd" },
+                                            days: 1,
+                                            endsAt: "2024-01-15T09:30:00Z",
+                                            periodDays: 1,
+                                            rounding: "halfUp",
+                                            startsAt: "2024-01-15T09:30:00Z",
+                                            fullAmount: { amount: "amount", currency: "usd" },
+                                        },
+                                        quantity: { unit: "month", value: "1" },
+                                        tiered: {
+                                            cause: ["cause"],
+                                            mode: "graduated",
+                                            notApplied: {
+                                                included: { unit: "month", value: "1" },
+                                                minimum: { unit: "month", value: "1" },
+                                            },
+                                            per: { unit: "month", value: "1" },
+                                            tiers: [
+                                                {
+                                                    amount: { amount: "-12.5", currency: "usd" },
+                                                    flatAmount: { amount: "-12.5", currency: "usd" },
+                                                    instances: null,
+                                                    quantity: { unit: "month", value: "1" },
+                                                    unitAmount: { amount: "-12.5", currency: "usd" },
+                                                    upTo: { unit: "month", value: "1" },
+                                                },
+                                            ],
+                                        },
+                                        unitAmount: { amount: "-12.5", currency: "usd" },
+                                        appliedTo: {
+                                            amount: { amount: "-12.5", currency: "usd" },
+                                            multiply: "multiply",
+                                        },
+                                        minimumCharge: { amount: "amount", currency: "usd" },
+                                        minimumChargeTopUp: { amount: "amount", currency: "usd" },
+                                        rawQuantity: { unit: "month", value: "1" },
+                                    },
+                                    thisLine: { amount: 1, currency: "usd" },
+                                },
+                                fee: "fee_7Lw2Kd",
+                                modifiers: ["off_peak"],
+                                rate: "contract_review",
+                                rateCardVersion: 2,
+                                target: {
+                                    measure: "requests",
+                                    meter: "requests",
+                                    match: [{ op: "eq", dimension: "endpoint", value: "search" }],
+                                },
+                            },
+                        ],
+                    },
+                    orderLine: "orderLine",
+                    period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                    usageLine: "usageLine",
+                },
+            ],
+        };
+        server.mockEndpoint().get("/invoices/preview").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.invoices.preview({
+            order: "ord_5Kp2Wz",
         });
         expect(response).toEqual({
-            id: "id",
-            displayNumber: "displayNumber",
-            orderId: "orderId",
-            customerId: "customerId",
-            status: "building",
-            paymentStatus: "pending",
-            source: "order_based",
-            startDate: "2024-01-15T09:30:00Z",
-            endDate: "2024-01-15T09:30:00Z",
-            issueDate: "2024-01-15T09:30:00Z",
-            postedDate: "2024-01-15T09:30:00Z",
-            dueDate: "2024-01-15T09:30:00Z",
-            currency: "currency",
-            taxAmount: 1.1,
-            taxRate: 1.1,
-            taxStatus: "not_applicable",
-            invoiceTotalExcludingTax: 1.1,
-            invoiceTotal: 1.1,
-            amountDue: 1.1,
-            amountPaid: 1.1,
-            amountRemaining: 1.1,
-            creditNotesTotal: 1.1,
-            metadata: {
-                key: "value",
+            object: "invoicePreview",
+            amounts: {
+                credited: 0,
+                discounts: 0,
+                paid: 0,
+                remaining: 0,
+                subtotal: 0,
+                subtotalBeforeDiscounts: 0,
+                tax: 0,
+                total: 0,
             },
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-            paymentLink: "paymentLink",
-            publicUrlToken: "publicUrlToken",
-            taxExempt: true,
-            billingContactId: "billingContactId",
-            purchaseOrderReference: "purchaseOrderReference",
+            billingContacts: ["con_4Ld8Qe"],
+            currency: "usd",
+            customer: "cus_9Aa2Bc",
+            dueAt: "2024-01-15T09:30:00Z",
+            lines: [
+                {
+                    object: "invoicePreviewLine",
+                    amounts: {
+                        beforeDiscounts: 0,
+                        credited: 0,
+                        discounts: 0,
+                        subtotal: 0,
+                        tax: 0,
+                        total: 0,
+                    },
+                    commit: "commit",
+                    description: "Contract review pages (2027 MSA)",
+                    discounts: [
+                        {
+                            amount: 0,
+                            label: "Negotiated discount",
+                        },
+                    ],
+                    orderLine: "ordl_3Hq8Ta",
+                    per: "per",
+                    period: {
+                        endsAt: "2024-01-15T09:30:00Z",
+                        startsAt: "2024-01-15T09:30:00Z",
+                    },
+                    price: "price",
+                    product: "prod_8Vb3Nq",
+                    quantity: "41250",
+                    rateCard: "rateCard",
+                    taxCode: "txcd_10000000",
+                    type: "usage",
+                    unitAmount: "unitAmount",
+                    calculation: {
+                        periodTotal: {
+                            amount: {
+                                amount: 1,
+                                currency: "usd",
+                            },
+                            cause: ["cause"],
+                            included: {
+                                unit: "month",
+                                value: "1",
+                            },
+                            minimum: {
+                                unit: "month",
+                                value: "1",
+                            },
+                            modifiers: [
+                                {
+                                    amount: {
+                                        amount: "-12.5",
+                                        currency: "usd",
+                                    },
+                                    baseAmount: {
+                                        amount: "-12.5",
+                                        currency: "usd",
+                                    },
+                                    modifiers: ["modifiers"],
+                                    multiply: "1000",
+                                    quantity: {
+                                        unit: "month",
+                                        value: "1",
+                                    },
+                                },
+                            ],
+                            per: {
+                                unit: "month",
+                                value: "1",
+                            },
+                            period: {
+                                endsAt: "2024-01-15T09:30:00Z",
+                                startsAt: "2024-01-15T09:30:00Z",
+                            },
+                            proration: {
+                                amount: {
+                                    amount: 1,
+                                    currency: "usd",
+                                },
+                                days: 1,
+                                endsAt: "2024-01-15T09:30:00Z",
+                                periodDays: 1,
+                                rounding: "halfUp",
+                                startsAt: "2024-01-15T09:30:00Z",
+                                fullAmount: {
+                                    amount: "amount",
+                                    currency: "usd",
+                                },
+                            },
+                            quantity: {
+                                unit: "month",
+                                value: "1",
+                            },
+                            tiered: {
+                                cause: ["cause"],
+                                mode: "graduated",
+                                notApplied: {
+                                    included: {
+                                        unit: "month",
+                                        value: "1",
+                                    },
+                                    minimum: {
+                                        unit: "month",
+                                        value: "1",
+                                    },
+                                },
+                                per: {
+                                    unit: "month",
+                                    value: "1",
+                                },
+                                tiers: [
+                                    {
+                                        amount: {
+                                            amount: "-12.5",
+                                            currency: "usd",
+                                        },
+                                        flatAmount: {
+                                            amount: "-12.5",
+                                            currency: "usd",
+                                        },
+                                        instances: null,
+                                        quantity: {
+                                            unit: "month",
+                                            value: "1",
+                                        },
+                                        unitAmount: {
+                                            amount: "-12.5",
+                                            currency: "usd",
+                                        },
+                                        upTo: {
+                                            unit: "month",
+                                            value: "1",
+                                        },
+                                    },
+                                ],
+                            },
+                            unitAmount: {
+                                amount: "-12.5",
+                                currency: "usd",
+                            },
+                            appliedTo: {
+                                amount: {
+                                    amount: "-12.5",
+                                    currency: "usd",
+                                },
+                                multiply: "multiply",
+                            },
+                            minimumCharge: {
+                                amount: "amount",
+                                currency: "usd",
+                            },
+                            minimumChargeTopUp: {
+                                amount: "amount",
+                                currency: "usd",
+                            },
+                            rawQuantity: {
+                                unit: "month",
+                                value: "1",
+                            },
+                        },
+                        thisLine: {
+                            amount: 1,
+                            currency: "usd",
+                        },
+                    },
+                    calculationUnavailableReason: "calculationUnavailableReason",
+                    fee: "fee_7Lw2Kd",
+                    modifiers: ["off_peak"],
+                    rate: "contract_review",
+                    rateCardVersion: 2,
+                    servicePeriod: {
+                        endsAt: "2024-01-15T09:30:00Z",
+                        startsAt: "2024-01-15T09:30:00Z",
+                    },
+                    target: {
+                        measure: "requests",
+                        meter: "requests",
+                        match: [
+                            {
+                                op: "eq",
+                                dimension: "endpoint",
+                                value: "search",
+                            },
+                        ],
+                    },
+                    usageLine: "usageLine",
+                },
+            ],
+            order: "ord_5Kp2Wz",
+            overdue: false,
+            paymentStatus: "unpaid",
+            paymentTerms: "dueOnReceipt",
+            period: {
+                endsAt: "2024-01-15T09:30:00Z",
+                startsAt: "2024-01-15T09:30:00Z",
+            },
+            purchaseOrderNumber: "PO-88213",
+            source: "order",
+            status: "building",
+            tax: {
+                breakdown: [
+                    {
+                        amount: 0,
+                        jurisdiction: "State",
+                        name: "New York State and City sales tax",
+                        rate: "8.875",
+                        taxableAmount: 1093150,
+                    },
+                ],
+                exempt: false,
+                status: "notApplicable",
+            },
+            asOf: "2024-01-15T09:30:00Z",
+            issuesAt: "2024-01-15T09:30:00Z",
+            usageNotIncluded: [
+                {
+                    type: "laterInvoice",
+                    laterInvoice: {
+                        asOf: "2024-01-15T09:30:00Z",
+                        billsAt: "2024-01-15T09:30:00Z",
+                        currency: "usd",
+                        lines: [
+                            {
+                                object: "invoicePreviewLine",
+                                amounts: {
+                                    beforeDiscounts: 0,
+                                    credited: 0,
+                                    discounts: 0,
+                                    subtotal: 0,
+                                    tax: 0,
+                                    total: 0,
+                                },
+                                commit: null,
+                                description: "Contract review pages (2027 MSA)",
+                                discounts: [
+                                    {
+                                        amount: 0,
+                                        label: "Negotiated discount",
+                                    },
+                                ],
+                                orderLine: "ordl_3Hq8Ta",
+                                per: null,
+                                period: {
+                                    endsAt: "2024-01-15T09:30:00Z",
+                                    startsAt: "2024-01-15T09:30:00Z",
+                                },
+                                price: null,
+                                product: "prod_8Vb3Nq",
+                                quantity: "41250",
+                                rateCard: null,
+                                taxCode: "txcd_10000000",
+                                type: "usage",
+                                unitAmount: null,
+                                calculation: {
+                                    periodTotal: {
+                                        amount: {
+                                            amount: 1,
+                                            currency: "usd",
+                                        },
+                                        cause: ["cause"],
+                                        included: {
+                                            unit: "month",
+                                            value: "1",
+                                        },
+                                        minimum: {
+                                            unit: "month",
+                                            value: "1",
+                                        },
+                                        modifiers: [
+                                            {
+                                                amount: {
+                                                    amount: "-12.5",
+                                                    currency: "usd",
+                                                },
+                                                baseAmount: {
+                                                    amount: "-12.5",
+                                                    currency: "usd",
+                                                },
+                                                modifiers: ["modifiers"],
+                                                multiply: "1000",
+                                                quantity: {
+                                                    unit: "month",
+                                                    value: "1",
+                                                },
+                                            },
+                                        ],
+                                        per: {
+                                            unit: "month",
+                                            value: "1",
+                                        },
+                                        period: {
+                                            endsAt: "2024-01-15T09:30:00Z",
+                                            startsAt: "2024-01-15T09:30:00Z",
+                                        },
+                                        proration: {
+                                            amount: {
+                                                amount: 1,
+                                                currency: "usd",
+                                            },
+                                            days: 1,
+                                            endsAt: "2024-01-15T09:30:00Z",
+                                            periodDays: 1,
+                                            rounding: "halfUp",
+                                            startsAt: "2024-01-15T09:30:00Z",
+                                            fullAmount: {
+                                                amount: "amount",
+                                                currency: "usd",
+                                            },
+                                        },
+                                        quantity: {
+                                            unit: "month",
+                                            value: "1",
+                                        },
+                                        tiered: {
+                                            cause: ["cause"],
+                                            mode: "graduated",
+                                            notApplied: {
+                                                included: {
+                                                    unit: "month",
+                                                    value: "1",
+                                                },
+                                                minimum: {
+                                                    unit: "month",
+                                                    value: "1",
+                                                },
+                                            },
+                                            per: {
+                                                unit: "month",
+                                                value: "1",
+                                            },
+                                            tiers: [
+                                                {
+                                                    amount: {
+                                                        amount: "-12.5",
+                                                        currency: "usd",
+                                                    },
+                                                    flatAmount: {
+                                                        amount: "-12.5",
+                                                        currency: "usd",
+                                                    },
+                                                    instances: null,
+                                                    quantity: {
+                                                        unit: "month",
+                                                        value: "1",
+                                                    },
+                                                    unitAmount: {
+                                                        amount: "-12.5",
+                                                        currency: "usd",
+                                                    },
+                                                    upTo: {
+                                                        unit: "month",
+                                                        value: "1",
+                                                    },
+                                                },
+                                            ],
+                                        },
+                                        unitAmount: {
+                                            amount: "-12.5",
+                                            currency: "usd",
+                                        },
+                                        appliedTo: {
+                                            amount: {
+                                                amount: "-12.5",
+                                                currency: "usd",
+                                            },
+                                            multiply: "multiply",
+                                        },
+                                        minimumCharge: {
+                                            amount: "amount",
+                                            currency: "usd",
+                                        },
+                                        minimumChargeTopUp: {
+                                            amount: "amount",
+                                            currency: "usd",
+                                        },
+                                        rawQuantity: {
+                                            unit: "month",
+                                            value: "1",
+                                        },
+                                    },
+                                    thisLine: {
+                                        amount: 1,
+                                        currency: "usd",
+                                    },
+                                },
+                                fee: "fee_7Lw2Kd",
+                                modifiers: ["off_peak"],
+                                rate: "contract_review",
+                                rateCardVersion: 2,
+                                target: {
+                                    measure: "requests",
+                                    meter: "requests",
+                                    match: [
+                                        {
+                                            op: "eq",
+                                            dimension: "endpoint",
+                                            value: "search",
+                                        },
+                                    ],
+                                },
+                            },
+                        ],
+                    },
+                    orderLine: "orderLine",
+                    period: {
+                        endsAt: "2024-01-15T09:30:00Z",
+                        startsAt: "2024-01-15T09:30:00Z",
+                    },
+                    usageLine: "usageLine",
+                },
+            ],
         });
     });
 
-    test("getInvoiceById (2)", async () => {
+    test("preview (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/invoices/id").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/preview").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.invoices.getInvoiceById({
-                id: "id",
+            return await client.invoices.preview({
+                order: "x",
+            });
+        }).rejects.toThrow(Paid.BadRequestError);
+    });
+
+    test("preview (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/preview").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.preview({
+                order: "x",
+            });
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("preview (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/preview").respondWith().statusCode(402).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.preview({
+                order: "x",
+            });
+        }).rejects.toThrow(Paid.PaymentRequiredError);
+    });
+
+    test("preview (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/preview").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.preview({
+                order: "x",
             });
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("getInvoiceById (3)", async () => {
+    test("preview (6)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/invoices/id").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/preview").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.invoices.getInvoiceById({
-                id: "id",
+            return await client.invoices.preview({
+                order: "x",
             });
         }).rejects.toThrow(Paid.NotFoundError);
     });
 
-    test("getInvoiceById (4)", async () => {
+    test("preview (7)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/invoices/id").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/preview").respondWith().statusCode(409).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
-            return await client.invoices.getInvoiceById({
-                id: "id",
+            return await client.invoices.preview({
+                order: "x",
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("preview (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/preview").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.preview({
+                order: "x",
+            });
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("preview (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/preview").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.preview({
+                order: "x",
             });
         }).rejects.toThrow(Paid.InternalServerError);
     });
 
-    test("updateInvoiceById (1)", async () => {
+    test("preview (10)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
         const rawResponseBody = {
-            id: "id",
-            displayNumber: "displayNumber",
-            orderId: "orderId",
-            customerId: "customerId",
-            status: "building",
-            paymentStatus: "pending",
-            source: "order_based",
-            startDate: "2024-01-15T09:30:00Z",
-            endDate: "2024-01-15T09:30:00Z",
-            issueDate: "2024-01-15T09:30:00Z",
-            postedDate: "2024-01-15T09:30:00Z",
-            dueDate: "2024-01-15T09:30:00Z",
-            currency: "currency",
-            taxAmount: 1.1,
-            taxRate: 1.1,
-            taxStatus: "not_applicable",
-            invoiceTotalExcludingTax: 1.1,
-            invoiceTotal: 1.1,
-            amountDue: 1.1,
-            amountPaid: 1.1,
-            amountRemaining: 1.1,
-            creditNotesTotal: 1.1,
-            metadata: { key: "value" },
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/preview").respondWith().statusCode(502).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.preview({
+                order: "x",
+            });
+        }).rejects.toThrow(Paid.BadGatewayError);
+    });
+
+    test("preview (11)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/preview").respondWith().statusCode(503).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.preview({
+                order: "x",
+            });
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
+    });
+
+    test("listLineages (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            object: "list",
+            data: [
+                {
+                    id: "invl_2Hc9Ms",
+                    object: "invoiceLine",
+                    amounts: { beforeDiscounts: 0, credited: 0, discounts: 0, subtotal: 0, tax: 0, total: 0 },
+                    commit: "commit",
+                    currency: "usd",
+                    customer: "cus_8HqL2xT",
+                    description: "Contract review pages (2027 MSA)",
+                    discounts: [{ amount: 0, label: "Negotiated discount" }],
+                    invoice: "inv_7Rk2Pd",
+                    order: "ord_5Kp2Wz",
+                    orderLine: "ordl_3Hq8Ta",
+                    per: "per",
+                    period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                    price: "price",
+                    product: "prod_8Vb3Nq",
+                    quantity: "41250",
+                    rateCard: "rateCard",
+                    taxCode: "txcd_10000000",
+                    type: "usage",
+                    unitAmount: "unitAmount",
+                    adjustment: "adjustment",
+                    adjusts: {
+                        period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                        type: "lateUsage",
+                    },
+                    calculation: {
+                        periodTotal: {
+                            amount: { amount: 1, currency: "usd" },
+                            cause: ["cause"],
+                            included: { unit: "month", value: "1" },
+                            minimum: { unit: "month", value: "1" },
+                            modifiers: [
+                                {
+                                    amount: { amount: "-12.5", currency: "usd" },
+                                    baseAmount: { amount: "-12.5", currency: "usd" },
+                                    modifiers: ["modifiers"],
+                                    multiply: "1000",
+                                    quantity: { unit: "month", value: "1" },
+                                },
+                            ],
+                            per: { unit: "month", value: "1" },
+                            period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                            proration: {
+                                amount: { amount: 1, currency: "usd" },
+                                days: 1,
+                                endsAt: "2024-01-15T09:30:00Z",
+                                periodDays: 1,
+                                rounding: "halfUp",
+                                startsAt: "2024-01-15T09:30:00Z",
+                                fullAmount: { amount: "amount", currency: "usd" },
+                            },
+                            quantity: { unit: "month", value: "1" },
+                            tiered: {
+                                cause: ["cause"],
+                                mode: "graduated",
+                                notApplied: {
+                                    included: { unit: "month", value: "1" },
+                                    minimum: { unit: "month", value: "1" },
+                                },
+                                per: { unit: "month", value: "1" },
+                                tiers: [
+                                    {
+                                        amount: { amount: "-12.5", currency: "usd" },
+                                        flatAmount: { amount: "-12.5", currency: "usd" },
+                                        instances: null,
+                                        quantity: { unit: "month", value: "1" },
+                                        unitAmount: { amount: "-12.5", currency: "usd" },
+                                        upTo: { unit: "month", value: "1" },
+                                    },
+                                ],
+                            },
+                            unitAmount: { amount: "-12.5", currency: "usd" },
+                            appliedTo: { amount: { amount: "-12.5", currency: "usd" }, multiply: "multiply" },
+                            minimumCharge: { amount: "amount", currency: "usd" },
+                            minimumChargeTopUp: { amount: "amount", currency: "usd" },
+                            rawQuantity: { unit: "month", value: "1" },
+                        },
+                        thisLine: { amount: 1, currency: "usd" },
+                    },
+                    calculationUnavailableReason: "calculationUnavailableReason",
+                    fee: "fee_7Lw2Kd",
+                    modifiers: ["off_peak"],
+                    rate: "contract_review",
+                    rateCardVersion: 2,
+                    servicePeriod: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                    target: {
+                        measure: "requests",
+                        meter: "requests",
+                        match: [{ op: "eq", dimension: "endpoint", value: "search" }],
+                    },
+                    usageLine: "usageLine",
+                },
+            ],
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
+        };
+        server.mockEndpoint().get("/invoices/lineage").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const expected = {
+            object: "list",
+            data: [
+                {
+                    id: "invl_2Hc9Ms",
+                    object: "invoiceLine",
+                    amounts: {
+                        beforeDiscounts: 0,
+                        credited: 0,
+                        discounts: 0,
+                        subtotal: 0,
+                        tax: 0,
+                        total: 0,
+                    },
+                    commit: "commit",
+                    currency: "usd",
+                    customer: "cus_8HqL2xT",
+                    description: "Contract review pages (2027 MSA)",
+                    discounts: [
+                        {
+                            amount: 0,
+                            label: "Negotiated discount",
+                        },
+                    ],
+                    invoice: "inv_7Rk2Pd",
+                    order: "ord_5Kp2Wz",
+                    orderLine: "ordl_3Hq8Ta",
+                    per: "per",
+                    period: {
+                        endsAt: "2024-01-15T09:30:00Z",
+                        startsAt: "2024-01-15T09:30:00Z",
+                    },
+                    price: "price",
+                    product: "prod_8Vb3Nq",
+                    quantity: "41250",
+                    rateCard: "rateCard",
+                    taxCode: "txcd_10000000",
+                    type: "usage",
+                    unitAmount: "unitAmount",
+                    adjustment: "adjustment",
+                    adjusts: {
+                        period: {
+                            endsAt: "2024-01-15T09:30:00Z",
+                            startsAt: "2024-01-15T09:30:00Z",
+                        },
+                        type: "lateUsage",
+                    },
+                    calculation: {
+                        periodTotal: {
+                            amount: {
+                                amount: 1,
+                                currency: "usd",
+                            },
+                            cause: ["cause"],
+                            included: {
+                                unit: "month",
+                                value: "1",
+                            },
+                            minimum: {
+                                unit: "month",
+                                value: "1",
+                            },
+                            modifiers: [
+                                {
+                                    amount: {
+                                        amount: "-12.5",
+                                        currency: "usd",
+                                    },
+                                    baseAmount: {
+                                        amount: "-12.5",
+                                        currency: "usd",
+                                    },
+                                    modifiers: ["modifiers"],
+                                    multiply: "1000",
+                                    quantity: {
+                                        unit: "month",
+                                        value: "1",
+                                    },
+                                },
+                            ],
+                            per: {
+                                unit: "month",
+                                value: "1",
+                            },
+                            period: {
+                                endsAt: "2024-01-15T09:30:00Z",
+                                startsAt: "2024-01-15T09:30:00Z",
+                            },
+                            proration: {
+                                amount: {
+                                    amount: 1,
+                                    currency: "usd",
+                                },
+                                days: 1,
+                                endsAt: "2024-01-15T09:30:00Z",
+                                periodDays: 1,
+                                rounding: "halfUp",
+                                startsAt: "2024-01-15T09:30:00Z",
+                                fullAmount: {
+                                    amount: "amount",
+                                    currency: "usd",
+                                },
+                            },
+                            quantity: {
+                                unit: "month",
+                                value: "1",
+                            },
+                            tiered: {
+                                cause: ["cause"],
+                                mode: "graduated",
+                                notApplied: {
+                                    included: {
+                                        unit: "month",
+                                        value: "1",
+                                    },
+                                    minimum: {
+                                        unit: "month",
+                                        value: "1",
+                                    },
+                                },
+                                per: {
+                                    unit: "month",
+                                    value: "1",
+                                },
+                                tiers: [
+                                    {
+                                        amount: {
+                                            amount: "-12.5",
+                                            currency: "usd",
+                                        },
+                                        flatAmount: {
+                                            amount: "-12.5",
+                                            currency: "usd",
+                                        },
+                                        instances: null,
+                                        quantity: {
+                                            unit: "month",
+                                            value: "1",
+                                        },
+                                        unitAmount: {
+                                            amount: "-12.5",
+                                            currency: "usd",
+                                        },
+                                        upTo: {
+                                            unit: "month",
+                                            value: "1",
+                                        },
+                                    },
+                                ],
+                            },
+                            unitAmount: {
+                                amount: "-12.5",
+                                currency: "usd",
+                            },
+                            appliedTo: {
+                                amount: {
+                                    amount: "-12.5",
+                                    currency: "usd",
+                                },
+                                multiply: "multiply",
+                            },
+                            minimumCharge: {
+                                amount: "amount",
+                                currency: "usd",
+                            },
+                            minimumChargeTopUp: {
+                                amount: "amount",
+                                currency: "usd",
+                            },
+                            rawQuantity: {
+                                unit: "month",
+                                value: "1",
+                            },
+                        },
+                        thisLine: {
+                            amount: 1,
+                            currency: "usd",
+                        },
+                    },
+                    calculationUnavailableReason: "calculationUnavailableReason",
+                    fee: "fee_7Lw2Kd",
+                    modifiers: ["off_peak"],
+                    rate: "contract_review",
+                    rateCardVersion: 2,
+                    servicePeriod: {
+                        endsAt: "2024-01-15T09:30:00Z",
+                        startsAt: "2024-01-15T09:30:00Z",
+                    },
+                    target: {
+                        measure: "requests",
+                        meter: "requests",
+                        match: [
+                            {
+                                op: "eq",
+                                dimension: "endpoint",
+                                value: "search",
+                            },
+                        ],
+                    },
+                    usageLine: "usageLine",
+                },
+            ],
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
+        };
+        const page = await client.invoices.listLineages({
+            customer: "cus_W4bT3c",
+        });
+
+        expect(expected.data).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.data).toEqual(nextPage.data);
+    });
+
+    test("listLineages (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/lineage").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.listLineages();
+        }).rejects.toThrow(Paid.BadRequestError);
+    });
+
+    test("listLineages (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/lineage").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.listLineages();
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("listLineages (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/lineage").respondWith().statusCode(402).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.listLineages();
+        }).rejects.toThrow(Paid.PaymentRequiredError);
+    });
+
+    test("listLineages (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/lineage").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.listLineages();
+        }).rejects.toThrow(Paid.ForbiddenError);
+    });
+
+    test("listLineages (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/lineage").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.listLineages();
+        }).rejects.toThrow(Paid.NotFoundError);
+    });
+
+    test("listLineages (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/lineage").respondWith().statusCode(409).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.listLineages();
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("listLineages (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/lineage").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.listLineages();
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("listLineages (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/lineage").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.listLineages();
+        }).rejects.toThrow(Paid.InternalServerError);
+    });
+
+    test("listLineages (10)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/lineage").respondWith().statusCode(502).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.listLineages();
+        }).rejects.toThrow(Paid.BadGatewayError);
+    });
+
+    test("listLineages (11)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/lineage").respondWith().statusCode(503).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.listLineages();
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
+    });
+
+    test("retrieve (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            id: "inv_7Rk2Pd",
+            object: "invoice",
             createdAt: "2024-01-15T09:30:00Z",
+            amounts: {
+                credited: 0,
+                discounts: 0,
+                paid: 0,
+                remaining: 0,
+                subtotal: 0,
+                subtotalBeforeDiscounts: 0,
+                tax: 0,
+                total: 0,
+            },
+            billingContacts: ["con_4Ld8Qe"],
+            currency: "usd",
+            customer: "cus_9Aa2Bc",
+            documents: {
+                hostedUrl: "https://pay.paid.ai/i/7f3c9a",
+                pdfUrl: "https://pay.paid.ai/i/7f3c9a/pdf",
+                ublUrl: "ublUrl",
+            },
+            dueAt: "2024-01-15T09:30:00Z",
+            issuedAt: "2024-01-15T09:30:00Z",
+            lineCount: 3,
+            livemode: true,
+            markedUncollectibleAt: "2024-01-15T09:30:00Z",
+            metadata: { crmId: "0015g00000XyZ" },
+            number: "INV-0142",
+            order: "ord_5Kp2Wz",
+            overdue: false,
+            paidAt: "2024-01-15T09:30:00Z",
+            paymentStatus: "unpaid",
+            paymentTerms: "dueOnReceipt",
+            period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+            purchaseOrderNumber: "PO-88213",
+            sentAt: "2024-01-15T09:30:00Z",
+            source: "order",
+            status: "building",
+            tax: {
+                breakdown: [
+                    {
+                        amount: 0,
+                        jurisdiction: "State",
+                        name: "New York State and City sales tax",
+                        rate: "8.875",
+                        taxableAmount: 1093150,
+                    },
+                ],
+                exempt: false,
+                status: "notApplicable",
+            },
             updatedAt: "2024-01-15T09:30:00Z",
-            paymentLink: "paymentLink",
-            publicUrlToken: "publicUrlToken",
-            taxExempt: true,
-            billingContactId: "billingContactId",
-            purchaseOrderReference: "purchaseOrderReference",
+            voidedAt: "2024-01-15T09:30:00Z",
+            issuesAt: "2024-01-15T09:30:00Z",
+        };
+        server.mockEndpoint().get("/invoices/invoice").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.invoices.retrieve({
+            invoice: "invoice",
+        });
+        expect(response).toEqual({
+            id: "inv_7Rk2Pd",
+            object: "invoice",
+            createdAt: "2024-01-15T09:30:00Z",
+            amounts: {
+                credited: 0,
+                discounts: 0,
+                paid: 0,
+                remaining: 0,
+                subtotal: 0,
+                subtotalBeforeDiscounts: 0,
+                tax: 0,
+                total: 0,
+            },
+            billingContacts: ["con_4Ld8Qe"],
+            currency: "usd",
+            customer: "cus_9Aa2Bc",
+            documents: {
+                hostedUrl: "https://pay.paid.ai/i/7f3c9a",
+                pdfUrl: "https://pay.paid.ai/i/7f3c9a/pdf",
+                ublUrl: "ublUrl",
+            },
+            dueAt: "2024-01-15T09:30:00Z",
+            issuedAt: "2024-01-15T09:30:00Z",
+            lineCount: 3,
+            livemode: true,
+            markedUncollectibleAt: "2024-01-15T09:30:00Z",
+            metadata: {
+                crmId: "0015g00000XyZ",
+            },
+            number: "INV-0142",
+            order: "ord_5Kp2Wz",
+            overdue: false,
+            paidAt: "2024-01-15T09:30:00Z",
+            paymentStatus: "unpaid",
+            paymentTerms: "dueOnReceipt",
+            period: {
+                endsAt: "2024-01-15T09:30:00Z",
+                startsAt: "2024-01-15T09:30:00Z",
+            },
+            purchaseOrderNumber: "PO-88213",
+            sentAt: "2024-01-15T09:30:00Z",
+            source: "order",
+            status: "building",
+            tax: {
+                breakdown: [
+                    {
+                        amount: 0,
+                        jurisdiction: "State",
+                        name: "New York State and City sales tax",
+                        rate: "8.875",
+                        taxableAmount: 1093150,
+                    },
+                ],
+                exempt: false,
+                status: "notApplicable",
+            },
+            updatedAt: "2024-01-15T09:30:00Z",
+            voidedAt: "2024-01-15T09:30:00Z",
+            issuesAt: "2024-01-15T09:30:00Z",
+        });
+    });
+
+    test("retrieve (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/invoice").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.retrieve({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.BadRequestError);
+    });
+
+    test("retrieve (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/invoice").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.retrieve({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("retrieve (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/invoice").respondWith().statusCode(402).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.retrieve({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.PaymentRequiredError);
+    });
+
+    test("retrieve (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/invoice").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.retrieve({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.ForbiddenError);
+    });
+
+    test("retrieve (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/invoice").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.retrieve({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.NotFoundError);
+    });
+
+    test("retrieve (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/invoice").respondWith().statusCode(409).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.retrieve({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("retrieve (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/invoice").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.retrieve({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("retrieve (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/invoice").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.retrieve({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.InternalServerError);
+    });
+
+    test("retrieve (10)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/invoice").respondWith().statusCode(502).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.retrieve({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.BadGatewayError);
+    });
+
+    test("retrieve (11)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server.mockEndpoint().get("/invoices/invoice").respondWith().statusCode(503).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.invoices.retrieve({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
+    });
+
+    test("listLines (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            object: "list",
+            data: [
+                {
+                    id: "invl_2Hc9Ms",
+                    object: "invoiceLine",
+                    amounts: { beforeDiscounts: 0, credited: 0, discounts: 0, subtotal: 0, tax: 0, total: 0 },
+                    commit: "commit",
+                    description: "Contract review pages (2027 MSA)",
+                    discounts: [{ amount: 0, label: "Negotiated discount" }],
+                    orderLine: "ordl_3Hq8Ta",
+                    per: "per",
+                    period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                    price: "price",
+                    product: "prod_8Vb3Nq",
+                    quantity: "41250",
+                    rateCard: "rateCard",
+                    taxCode: "txcd_10000000",
+                    type: "usage",
+                    unitAmount: "unitAmount",
+                    adjustment: "adjustment",
+                    adjusts: {
+                        period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                        type: "lateUsage",
+                    },
+                    calculation: {
+                        periodTotal: {
+                            amount: { amount: 1, currency: "usd" },
+                            cause: ["cause"],
+                            included: { unit: "month", value: "1" },
+                            minimum: { unit: "month", value: "1" },
+                            modifiers: [
+                                {
+                                    amount: { amount: "-12.5", currency: "usd" },
+                                    baseAmount: { amount: "-12.5", currency: "usd" },
+                                    modifiers: ["modifiers"],
+                                    multiply: "1000",
+                                    quantity: { unit: "month", value: "1" },
+                                },
+                            ],
+                            per: { unit: "month", value: "1" },
+                            period: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                            proration: {
+                                amount: { amount: 1, currency: "usd" },
+                                days: 1,
+                                endsAt: "2024-01-15T09:30:00Z",
+                                periodDays: 1,
+                                rounding: "halfUp",
+                                startsAt: "2024-01-15T09:30:00Z",
+                                fullAmount: { amount: "amount", currency: "usd" },
+                            },
+                            quantity: { unit: "month", value: "1" },
+                            tiered: {
+                                cause: ["cause"],
+                                mode: "graduated",
+                                notApplied: {
+                                    included: { unit: "month", value: "1" },
+                                    minimum: { unit: "month", value: "1" },
+                                },
+                                per: { unit: "month", value: "1" },
+                                tiers: [
+                                    {
+                                        amount: { amount: "-12.5", currency: "usd" },
+                                        flatAmount: { amount: "-12.5", currency: "usd" },
+                                        instances: null,
+                                        quantity: { unit: "month", value: "1" },
+                                        unitAmount: { amount: "-12.5", currency: "usd" },
+                                        upTo: { unit: "month", value: "1" },
+                                    },
+                                ],
+                            },
+                            unitAmount: { amount: "-12.5", currency: "usd" },
+                            appliedTo: { amount: { amount: "-12.5", currency: "usd" }, multiply: "multiply" },
+                            minimumCharge: { amount: "amount", currency: "usd" },
+                            minimumChargeTopUp: { amount: "amount", currency: "usd" },
+                            rawQuantity: { unit: "month", value: "1" },
+                        },
+                        thisLine: { amount: 1, currency: "usd" },
+                    },
+                    calculationUnavailableReason: "calculationUnavailableReason",
+                    fee: "fee_7Lw2Kd",
+                    modifiers: ["off_peak"],
+                    rate: "contract_review",
+                    rateCardVersion: 2,
+                    servicePeriod: { endsAt: "2024-01-15T09:30:00Z", startsAt: "2024-01-15T09:30:00Z" },
+                    target: {
+                        measure: "requests",
+                        meter: "requests",
+                        match: [{ op: "eq", dimension: "endpoint", value: "search" }],
+                    },
+                    usageLine: "usageLine",
+                },
+            ],
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
         };
         server
             .mockEndpoint()
-            .put("/invoices/id")
-            .jsonBody(rawRequestBody)
+            .get("/invoices/invoice/lines")
             .respondWith()
             .statusCode(200)
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.invoices.updateInvoiceById({
-            id: "id",
+        const expected = {
+            object: "list",
+            data: [
+                {
+                    id: "invl_2Hc9Ms",
+                    object: "invoiceLine",
+                    amounts: {
+                        beforeDiscounts: 0,
+                        credited: 0,
+                        discounts: 0,
+                        subtotal: 0,
+                        tax: 0,
+                        total: 0,
+                    },
+                    commit: "commit",
+                    description: "Contract review pages (2027 MSA)",
+                    discounts: [
+                        {
+                            amount: 0,
+                            label: "Negotiated discount",
+                        },
+                    ],
+                    orderLine: "ordl_3Hq8Ta",
+                    per: "per",
+                    period: {
+                        endsAt: "2024-01-15T09:30:00Z",
+                        startsAt: "2024-01-15T09:30:00Z",
+                    },
+                    price: "price",
+                    product: "prod_8Vb3Nq",
+                    quantity: "41250",
+                    rateCard: "rateCard",
+                    taxCode: "txcd_10000000",
+                    type: "usage",
+                    unitAmount: "unitAmount",
+                    adjustment: "adjustment",
+                    adjusts: {
+                        period: {
+                            endsAt: "2024-01-15T09:30:00Z",
+                            startsAt: "2024-01-15T09:30:00Z",
+                        },
+                        type: "lateUsage",
+                    },
+                    calculation: {
+                        periodTotal: {
+                            amount: {
+                                amount: 1,
+                                currency: "usd",
+                            },
+                            cause: ["cause"],
+                            included: {
+                                unit: "month",
+                                value: "1",
+                            },
+                            minimum: {
+                                unit: "month",
+                                value: "1",
+                            },
+                            modifiers: [
+                                {
+                                    amount: {
+                                        amount: "-12.5",
+                                        currency: "usd",
+                                    },
+                                    baseAmount: {
+                                        amount: "-12.5",
+                                        currency: "usd",
+                                    },
+                                    modifiers: ["modifiers"],
+                                    multiply: "1000",
+                                    quantity: {
+                                        unit: "month",
+                                        value: "1",
+                                    },
+                                },
+                            ],
+                            per: {
+                                unit: "month",
+                                value: "1",
+                            },
+                            period: {
+                                endsAt: "2024-01-15T09:30:00Z",
+                                startsAt: "2024-01-15T09:30:00Z",
+                            },
+                            proration: {
+                                amount: {
+                                    amount: 1,
+                                    currency: "usd",
+                                },
+                                days: 1,
+                                endsAt: "2024-01-15T09:30:00Z",
+                                periodDays: 1,
+                                rounding: "halfUp",
+                                startsAt: "2024-01-15T09:30:00Z",
+                                fullAmount: {
+                                    amount: "amount",
+                                    currency: "usd",
+                                },
+                            },
+                            quantity: {
+                                unit: "month",
+                                value: "1",
+                            },
+                            tiered: {
+                                cause: ["cause"],
+                                mode: "graduated",
+                                notApplied: {
+                                    included: {
+                                        unit: "month",
+                                        value: "1",
+                                    },
+                                    minimum: {
+                                        unit: "month",
+                                        value: "1",
+                                    },
+                                },
+                                per: {
+                                    unit: "month",
+                                    value: "1",
+                                },
+                                tiers: [
+                                    {
+                                        amount: {
+                                            amount: "-12.5",
+                                            currency: "usd",
+                                        },
+                                        flatAmount: {
+                                            amount: "-12.5",
+                                            currency: "usd",
+                                        },
+                                        instances: null,
+                                        quantity: {
+                                            unit: "month",
+                                            value: "1",
+                                        },
+                                        unitAmount: {
+                                            amount: "-12.5",
+                                            currency: "usd",
+                                        },
+                                        upTo: {
+                                            unit: "month",
+                                            value: "1",
+                                        },
+                                    },
+                                ],
+                            },
+                            unitAmount: {
+                                amount: "-12.5",
+                                currency: "usd",
+                            },
+                            appliedTo: {
+                                amount: {
+                                    amount: "-12.5",
+                                    currency: "usd",
+                                },
+                                multiply: "multiply",
+                            },
+                            minimumCharge: {
+                                amount: "amount",
+                                currency: "usd",
+                            },
+                            minimumChargeTopUp: {
+                                amount: "amount",
+                                currency: "usd",
+                            },
+                            rawQuantity: {
+                                unit: "month",
+                                value: "1",
+                            },
+                        },
+                        thisLine: {
+                            amount: 1,
+                            currency: "usd",
+                        },
+                    },
+                    calculationUnavailableReason: "calculationUnavailableReason",
+                    fee: "fee_7Lw2Kd",
+                    modifiers: ["off_peak"],
+                    rate: "contract_review",
+                    rateCardVersion: 2,
+                    servicePeriod: {
+                        endsAt: "2024-01-15T09:30:00Z",
+                        startsAt: "2024-01-15T09:30:00Z",
+                    },
+                    target: {
+                        measure: "requests",
+                        meter: "requests",
+                        match: [
+                            {
+                                op: "eq",
+                                dimension: "endpoint",
+                                value: "search",
+                            },
+                        ],
+                    },
+                    usageLine: "usageLine",
+                },
+            ],
+            hasMore: true,
+            nextCursor: "cur_9Vb3Lm",
+        };
+        const page = await client.invoices.listLines({
+            invoice: "invoice",
         });
-        expect(response).toEqual({
-            id: "id",
-            displayNumber: "displayNumber",
-            orderId: "orderId",
-            customerId: "customerId",
-            status: "building",
-            paymentStatus: "pending",
-            source: "order_based",
-            startDate: "2024-01-15T09:30:00Z",
-            endDate: "2024-01-15T09:30:00Z",
-            issueDate: "2024-01-15T09:30:00Z",
-            postedDate: "2024-01-15T09:30:00Z",
-            dueDate: "2024-01-15T09:30:00Z",
-            currency: "currency",
-            taxAmount: 1.1,
-            taxRate: 1.1,
-            taxStatus: "not_applicable",
-            invoiceTotalExcludingTax: 1.1,
-            invoiceTotal: 1.1,
-            amountDue: 1.1,
-            amountPaid: 1.1,
-            amountRemaining: 1.1,
-            creditNotesTotal: 1.1,
-            metadata: {
-                key: "value",
-            },
-            createdAt: "2024-01-15T09:30:00Z",
-            updatedAt: "2024-01-15T09:30:00Z",
-            paymentLink: "paymentLink",
-            publicUrlToken: "publicUrlToken",
-            taxExempt: true,
-            billingContactId: "billingContactId",
-            purchaseOrderReference: "purchaseOrderReference",
-        });
+
+        expect(expected.data).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.data).toEqual(nextPage.data);
     });
 
-    test("updateInvoiceById (2)", async () => {
+    test("listLines (2)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
         server
             .mockEndpoint()
-            .put("/invoices/id")
-            .jsonBody(rawRequestBody)
+            .get("/invoices/invoice/lines")
             .respondWith()
             .statusCode(400)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.invoices.updateInvoiceById({
-                id: "id",
+            return await client.invoices.listLines({
+                invoice: "invoice",
             });
         }).rejects.toThrow(Paid.BadRequestError);
     });
 
-    test("updateInvoiceById (3)", async () => {
+    test("listLines (3)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
         server
             .mockEndpoint()
-            .put("/invoices/id")
-            .jsonBody(rawRequestBody)
+            .get("/invoices/invoice/lines")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.invoices.listLines({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.UnauthorizedError);
+    });
+
+    test("listLines (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/invoices/invoice/lines")
+            .respondWith()
+            .statusCode(402)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.invoices.listLines({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.PaymentRequiredError);
+    });
+
+    test("listLines (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/invoices/invoice/lines")
             .respondWith()
             .statusCode(403)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.invoices.updateInvoiceById({
-                id: "id",
+            return await client.invoices.listLines({
+                invoice: "invoice",
             });
         }).rejects.toThrow(Paid.ForbiddenError);
     });
 
-    test("updateInvoiceById (4)", async () => {
+    test("listLines (6)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
         server
             .mockEndpoint()
-            .put("/invoices/id")
-            .jsonBody(rawRequestBody)
+            .get("/invoices/invoice/lines")
             .respondWith()
             .statusCode(404)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.invoices.updateInvoiceById({
-                id: "id",
+            return await client.invoices.listLines({
+                invoice: "invoice",
             });
         }).rejects.toThrow(Paid.NotFoundError);
     });
 
-    test("updateInvoiceById (5)", async () => {
+    test("listLines (7)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
         server
             .mockEndpoint()
-            .put("/invoices/id")
-            .jsonBody(rawRequestBody)
+            .get("/invoices/invoice/lines")
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.invoices.listLines({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("listLines (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/invoices/invoice/lines")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.invoices.listLines({
+                invoice: "invoice",
+            });
+        }).rejects.toThrow(Paid.TooManyRequestsError);
+    });
+
+    test("listLines (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/invoices/invoice/lines")
             .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
 
         await expect(async () => {
-            return await client.invoices.updateInvoiceById({
-                id: "id",
+            return await client.invoices.listLines({
+                invoice: "invoice",
             });
         }).rejects.toThrow(Paid.InternalServerError);
     });
 
-    test("getInvoiceLines (1)", async () => {
+    test("listLines (10)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            data: [
-                {
-                    id: "id",
-                    orderId: "orderId",
-                    orderLineId: "orderLineId",
-                    orderLineAttributeId: "orderLineAttributeId",
-                    startDate: "2024-01-15T09:30:00Z",
-                    endDate: "2024-01-15T09:30:00Z",
-                    paymentStatus: "pending",
-                    quantity: 1,
-                    totalPriceBeforeTax: 1.1,
-                    tax: 1.1,
-                    taxRate: 1.1,
-                    totalPriceAfterTax: 1.1,
-                    currency: "currency",
-                    description: "description",
-                    balanceAmount: 1.1,
-                    creditedAmount: 1.1,
-                    createdAt: "2024-01-15T09:30:00Z",
-                    updatedAt: "2024-01-15T09:30:00Z",
-                },
-            ],
-            pagination: { limit: 1, offset: 1, total: 1, hasMore: true },
-        };
-        server.mockEndpoint().get("/invoices/id/lines").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
-
-        const response = await client.invoices.getInvoiceLines({
-            id: "id",
-        });
-        expect(response).toEqual({
-            data: [
-                {
-                    id: "id",
-                    orderId: "orderId",
-                    orderLineId: "orderLineId",
-                    orderLineAttributeId: "orderLineAttributeId",
-                    startDate: "2024-01-15T09:30:00Z",
-                    endDate: "2024-01-15T09:30:00Z",
-                    paymentStatus: "pending",
-                    quantity: 1,
-                    totalPriceBeforeTax: 1.1,
-                    tax: 1.1,
-                    taxRate: 1.1,
-                    totalPriceAfterTax: 1.1,
-                    currency: "currency",
-                    description: "description",
-                    balanceAmount: 1.1,
-                    creditedAmount: 1.1,
-                    createdAt: "2024-01-15T09:30:00Z",
-                    updatedAt: "2024-01-15T09:30:00Z",
-                },
-            ],
-            pagination: {
-                limit: 1,
-                offset: 1,
-                total: 1,
-                hasMore: true,
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
             },
-        });
-    });
-
-    test("getInvoiceLines (2)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/invoices/id/lines").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
-
-        await expect(async () => {
-            return await client.invoices.getInvoiceLines({
-                id: "id",
-            });
-        }).rejects.toThrow(Paid.ForbiddenError);
-    });
-
-    test("getInvoiceLines (3)", async () => {
-        const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
-
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/invoices/id/lines").respondWith().statusCode(404).jsonBody(rawResponseBody).build();
+        };
+        server
+            .mockEndpoint()
+            .get("/invoices/invoice/lines")
+            .respondWith()
+            .statusCode(502)
+            .jsonBody(rawResponseBody)
+            .build();
 
         await expect(async () => {
-            return await client.invoices.getInvoiceLines({
-                id: "id",
+            return await client.invoices.listLines({
+                invoice: "invoice",
             });
-        }).rejects.toThrow(Paid.NotFoundError);
+        }).rejects.toThrow(Paid.BadGatewayError);
     });
 
-    test("getInvoiceLines (4)", async () => {
+    test("listLines (11)", async () => {
         const server = mockServerPool.createServer();
-        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const client = new PaidClient({ token: "test", beta: "test", version: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
-        server.mockEndpoint().get("/invoices/id/lines").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+        const rawResponseBody = {
+            error: {
+                code: "code",
+                docUrl: "docUrl",
+                message: "message",
+                requestId: "requestId",
+                type: "invalid_request_error",
+            },
+        };
+        server
+            .mockEndpoint()
+            .get("/invoices/invoice/lines")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
 
         await expect(async () => {
-            return await client.invoices.getInvoiceLines({
-                id: "id",
+            return await client.invoices.listLines({
+                invoice: "invoice",
             });
-        }).rejects.toThrow(Paid.InternalServerError);
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
     });
 });

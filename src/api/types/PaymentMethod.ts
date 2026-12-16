@@ -2,17 +2,24 @@
 
 import type * as Paid from "../index.js";
 
-export interface PaymentMethod {
-    /** Unique payment method identifier. */
-    id: string;
-    /** The customer this payment method belongs to. */
-    customerId: string;
-    /** The payment processor's identifier for this payment method (e.g. a Stripe payment method ID). */
-    externalPaymentMethodId: string;
-    /** Payment method type, e.g. "card". */
-    type: string;
-    /** Whether this is the customer's default payment method. */
-    isDefault: boolean;
-    card: Paid.PaymentMethodCard | null;
-    createdAt: string;
+/**
+ * A payer-side instruction: how this customer pays what Paid bills them. A `card` is charged and a `usBankAccount` debited by Paid; a `bankTransfer` account is paid into by the payer. Every type supports every operation, but an account without bank transfer accounts (in early access) can't open one. Expect new `type` values, each with a sub-object of the same name.
+ */
+export type PaymentMethod =
+    | Paid.PaymentMethod.Card
+    | Paid.PaymentMethod.UsBankAccount
+    | Paid.PaymentMethod.BankTransfer;
+
+export namespace PaymentMethod {
+    export interface Card extends Paid.PaymentMethodCard {
+        type: "card";
+    }
+
+    export interface UsBankAccount extends Paid.PaymentMethodUsBankAccount {
+        type: "usBankAccount";
+    }
+
+    export interface BankTransfer extends Paid.PaymentMethodBankTransfer {
+        type: "bankTransfer";
+    }
 }
