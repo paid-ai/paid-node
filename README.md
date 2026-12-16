@@ -20,6 +20,9 @@
 Paid is the all-in-one, drop-in Business Engine for AI Agents that handles your pricing, subscriptions, margins, billing, and renewals with just 5 lines of code.
 The Paid TypeScript library provides convenient access to the Paid API from TypeScript.
 
+> **Preview.** Version 3 is a beta for the new API at `api.paid.ai/v1`. It replaces 2.x's methods, so
+> code written for 2.x needs changes. To stay on 2.x, install `@paid-ai/paid-node@2`.
+
 ## Documentation
 
 See the full documentation at [docs.paid.ai](https://docs.paid.ai), and the [API reference](https://docs.paid.ai/api-reference).
@@ -28,7 +31,7 @@ Every method this SDK exposes is listed in [reference.md](./reference.md).
 ## Installation
 
 ```sh
-npm install -s @paid-ai/paid-node
+npm install -s @paid-ai/paid-node@beta
 ```
 
 ## Usage
@@ -40,9 +43,26 @@ import { PaidClient } from "@paid-ai/paid-node";
 
 const client = new PaidClient({ token: "API_KEY" });
 
-await client.customers.createCustomer({
+await client.customers.create({
     name: "name",
 });
+```
+
+## API Version And Betas
+
+Both are optional, and can be set on the client or on one request. Without `version`, your account's
+pinned API version applies; the SDK never picks one for you. Accounts pinned to a version before
+`2026-12-16` need to name that version to call the generally available endpoints without a beta.
+Separate several betas with commas.
+
+```typescript
+const client = new PaidClient({
+    token: "API_KEY",
+    version: "2026-12-16",
+    beta: "meters=v1,metrics=v1",
+});
+
+await client.customers.create({ name: "name" }, { version: "2026-12-16" });
 ```
 
 ## Request And Response Types
@@ -67,7 +87,7 @@ will be thrown.
 import { PaidError } from "@paid-ai/paid-node";
 
 try {
-    await client.customers.createCustomer(...);
+    await client.customers.create(...);
 } catch (err) {
     if (err instanceof PaidError) {
         console.log(err.statusCode);
@@ -78,127 +98,30 @@ try {
 }
 ```
 
-## Sending Signals
+## Sending Events
 
-A signal is one usage event: something your agent did for a customer, such as sending an email or
-running a workflow. Meters and usage prices select signals by `eventName`. Send them in batches with
-`client.signals.createSignals()`.
-
-Each signal names its customer with `customer` (by Paid ID or by your external ID), its customer unit
-with `customerUnit`, or both; at least one is required. `attribution` names the product the usage is for,
-`timestamp` is the true event time (it defaults to the time Paid receives the signal), `data` is your own
-event payload, and `idempotencyKey` lets you retry a batch safely: a signal whose key was already sent is
-skipped and counted in `duplicates` instead of `ingested`.
+An event is one thing your agent did for a customer, such as sending an email or running a workflow.
+Meters and usage prices select events by `eventName`. `customer` and `product` each take a Paid ID or
+your external ID. `dedupeKey` makes a resend safe: an event whose key was already used is not stored again.
 
 ```typescript
-import { PaidClient } from "@paid-ai/paid-node";
-
-const client = new PaidClient({ token: "<your_paid_api_key>" });
-
-const response = await client.signals.createSignals({
-    signals: [
-        {
-            eventName: "email_sent",
-            customer: { externalCustomerId: "<your_external_customer_id>" },
-            attribution: { externalProductId: "<your_external_product_id>" },
-            timestamp: "2026-01-31T23:00:00Z",
-            data: { recipients: 3 },
-            idempotencyKey: "email_sent_msg_8f3a2c",
-        },
-    ],
+const event = await client.events.create({
+    eventName: "email_sent",
+    customer: "<your_external_customer_id>",
+    product: "<your_external_product_id>",
+    dedupeKey: "email_sent_msg_8f3a2c",
+    payload: { recipients: 3 }, // optional
+    timestamp: "2026-01-31T23:00:00Z", // optional, defaults to now
 });
 
-console.log(response.ingested, response.duplicates, response.failed);
+console.log(event.id, event.duplicate);
 ```
 
-The top-level `data` keys `_derived`, `_dims` and `_billing`, and any top-level key starting with
-`_derived.`, `_dims.` or `_billing.`, are reserved for Paid; a batch in which any signal uses one is
-refused with `400 RESERVED_SIGNAL_DATA_FIELD`.
+Send up to 500 at once with `client.events.createBatch({ events: [...] })`.
 
 ## Manual Cost Tracking
 
-To see your margins, tell Paid what your agent's work cost you. Send costs in batches with
-`client.costs.createCosts()`. Each record is attributed to a `customer` (by Paid ID or by your external
-ID) and, optionally, to a `product`. `timestamp` defaults to the time Paid receives the record, and
-`metadata` is free-form, for filtering and analytics.
-
-There are two kinds of record, chosen by `type`:
-
-- `cost`: you already know the amount. Send `amount` (in major units of `currency`, so dollars for `USD`)
-  and `currency`. `vendor` and `model` are optional tags for analytics.
-- `usage`: you send the raw token usage and Paid computes the cost from the vendor's and model's price.
-  See [Manual Usage Tracking](#manual-usage-tracking) below.
-
-The batch is all-or-nothing: if any record fails validation, the whole request is rejected with a 400 and
-nothing is persisted. The response reports how many records were `ingested`.
-
-```typescript
-import { PaidClient } from "@paid-ai/paid-node";
-
-const client = new PaidClient({ token: "<your_paid_api_key>" });
-
-await client.costs.createCosts({
-    costs: [
-        {
-            type: "cost",
-            customer: { externalCustomerId: "<your_external_customer_id>" },
-            product: { externalProductId: "<your_external_product_id>" }, // optional
-            amount: 0.002,
-            currency: "USD",
-            vendor: "<any_vendor_name>", // optional, costs are grouped by vendor in the UI
-            model: "<ai_model_name>", // optional, displayed in the UI
-            timestamp: "2026-01-31T23:00:00Z", // optional, defaults to now
-            metadata: { workflow: "<your_workflow_name>" }, // optional
-        },
-    ],
-});
-```
-
-### Manual Usage Tracking
-
-If you would rather send raw usage and have Paid compute the cost, send a `usage` record with the
-provider name, the exact provider model ID and the token counts. `vendor` and `model` together select the
-price. `inputTokens` is the non-cached input, matching Anthropic's `input_tokens` semantic; cached and
-cache-creation input go in their own fields. Every token field is optional.
-
-```typescript
-import { PaidClient } from "@paid-ai/paid-node";
-
-const client = new PaidClient({ token: "<your_paid_api_key>" });
-
-await client.costs.createCosts({
-    costs: [
-        {
-            type: "usage",
-            customer: { externalCustomerId: "<your_external_customer_id>" },
-            product: { externalProductId: "<your_external_product_id>" }, // optional
-            vendor: "openai",
-            model: "gpt-4o-2024-08-06",
-            usage: {
-                inputTokens: 100,
-                outputTokens: 300,
-                cacheReadInputTokens: 600,
-                cacheCreationInputTokens: 250,
-                reasoningOutputTokens: 50,
-            },
-        },
-    ],
-});
-```
-
-If you know what a call cost but still want the token breakdown recorded for analytics, add a
-`costOverride`. It replaces Paid's price for that record:
-
-```typescript
-{
-    type: "usage",
-    customer: { externalCustomerId: "<your_external_customer_id>" },
-    vendor: "anthropic",
-    model: "claude-sonnet-4-5",
-    usage: { inputTokens: 1200, outputTokens: 350 },
-    costOverride: { amount: 0.0125, currency: "USD" },
-}
-```
+The new API does not take manually reported costs yet. Keep using `client.costs` in 2.x for those.
 
 ## Advanced
 
@@ -207,7 +130,7 @@ If you know what a call cost but still want the token breakdown recorded for ana
 If you would like to send additional headers as part of the request, use the `headers` request option.
 
 ```typescript
-const response = await client.customers.createCustomer(..., {
+const response = await client.customers.create(..., {
     headers: {
         'X-Custom-Header': 'custom value'
     }
@@ -229,7 +152,7 @@ A request is deemed retryable when any of the following HTTP status codes is ret
 Use the `maxRetries` request option to configure this behavior.
 
 ```typescript
-const response = await client.customers.createCustomer(..., {
+const response = await client.customers.create(..., {
     maxRetries: 0 // override maxRetries at the request level
 });
 ```
@@ -239,7 +162,7 @@ const response = await client.customers.createCustomer(..., {
 The SDK defaults to a 60 second timeout. Use the `timeoutInSeconds` option to configure this behavior.
 
 ```typescript
-const response = await client.customers.createCustomer(..., {
+const response = await client.customers.create(..., {
     timeoutInSeconds: 30 // override timeout to 30s
 });
 ```
@@ -250,7 +173,7 @@ The SDK allows users to abort requests at any point by passing in an abort signa
 
 ```typescript
 const controller = new AbortController();
-const response = await client.customers.createCustomer(..., {
+const response = await client.customers.create(..., {
     abortSignal: controller.signal
 });
 controller.abort(); // aborts the request
@@ -262,7 +185,7 @@ The SDK provides access to raw response data, including headers, through the `.w
 The `.withRawResponse()` method returns a promise that results to an object with a `data` and a `rawResponse` property.
 
 ```typescript
-const { data, rawResponse } = await client.customers.createCustomer(...).withRawResponse();
+const { data, rawResponse } = await client.customers.create(...).withRawResponse();
 
 console.log(data);
 console.log(rawResponse.headers['X-My-Header']);
