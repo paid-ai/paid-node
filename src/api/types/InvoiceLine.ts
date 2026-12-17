@@ -14,6 +14,8 @@ export interface InvoiceLine {
     taxRate: number;
     totalPriceAfterTax: number;
     currency: string;
+    /** Deprecated: the currency's ISO 4217 decimals, which every amount here is in: 2 for USD (4999 is $49.99), 0 for JPY (1500 is ¥1,500). Divide amounts by 10^currencyDecimals; never assume 100. */
+    currencyDecimals: number;
     description: string;
     balanceAmount: number;
     creditedAmount: number;

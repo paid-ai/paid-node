@@ -7,6 +7,10 @@ export interface AmendmentAttributeState {
     quantity: number;
     /** Unit price in cents. Absent when no single per-unit rate exists (tiered models). */
     unitPriceMinor?: number;
+    /** How many raw units unitPriceMinor or creditCost is quoted per, for a price per N raw units. Absent for a per-raw-unit price. */
+    unitSize?: number;
+    /** The priced unit's name ("GB"), when the price is per N raw units and names it. */
+    unitName?: string;
     /** Total in cents of this attribute's currency. */
     totalAmountMinor?: number;
     /** Credits burned per signal unit for credit-billed usage. */
@@ -22,6 +26,97 @@ export interface AmendmentAttributeState {
     meteredUsage?: boolean;
     /** Product UUID. */
     productId?: string;
+    /** The pricing model, which says which of the fields below applies. */
+    pricingModel?: string;
+    /** Price tiers for volume and graduated pricing, in the attribute's currency. */
+    tiers?: AmendmentAttributeState.Tiers.Item[];
+    /** Percentage charged, for percent-of-total pricing. */
+    percentageValue?: number;
+    /** Multiplier applied to cost, for cost-plus pricing (1.2 is a 20% markup). */
+    costPlusMultiplier?: number;
+    /** Revenue share rate in basis points (100 is 1%). */
+    revenueShareRateBasisPoints?: number;
+    /** Pinned rate card and its rates, for a rate-card line. Rate-card lines have no single unit price. */
+    rateCard?: AmendmentAttributeState.RateCard;
     /** Accepts any additional properties */
     [key: string]: any;
+}
+
+export namespace AmendmentAttributeState {
+    export type Tiers = Tiers.Item[];
+
+    export namespace Tiers {
+        export interface Item {
+            /** First quantity in the tier. */
+            lowerBound: number;
+            /** Last quantity in the tier. Absent for the open last tier. */
+            upperBound?: number;
+            /** Price per unit in the tier, in cents (minor currency units). */
+            unitAmountMinor: number;
+            /** Price per unit in cents when it is a fraction of a cent. */
+            unitAmountDecimal?: string;
+            /** Flat amount charged for the tier, in cents (minor currency units). */
+            flatAmountMinor?: number;
+            /** Flat amount in cents when it is a fraction of a cent. */
+            flatAmountDecimal?: string;
+        }
+    }
+
+    /**
+     * Pinned rate card and its rates, for a rate-card line. Rate-card lines have no single unit price.
+     */
+    export interface RateCard {
+        /** Rate card key. */
+        key: string;
+        /** Rate card name. */
+        name: string;
+        /** Pinned rate card version. */
+        version: number;
+        /** Currency the rates below are priced in. */
+        currency?: string;
+        /** Name of the credit currency of a credit-priced card. When set, each rate's unitAmount is a decimal credit amount per `per` units, not minor units, and currency is empty. */
+        creditsCurrency?: string;
+        /** The rates the version prices usage at. */
+        rates: RateCard.Rates.Item[];
+    }
+
+    export namespace RateCard {
+        export type Rates = Rates.Item[];
+
+        export namespace Rates {
+            export interface Item {
+                /** Rate key. */
+                key: string;
+                /** Rate name, when it has one. */
+                name?: string;
+                /** Key of the meter the rate prices. */
+                meter: string;
+                /** Key of the meter measure the rate prices. */
+                measure: string;
+                /** Rate type: perUnit, graduated or volume. */
+                type: string;
+                /** Price per Per units, in cents (minor currency units) as a decimal string: $0.005 is "0.5". For a perUnit rate. */
+                unitAmount?: string;
+                /** How many units a price is quoted per. */
+                per?: string;
+                /** Price tiers of a graduated or volume rate. */
+                tiers?: Item.Tiers.Item[];
+            }
+
+            export namespace Item {
+                export type Tiers = Tiers.Item[];
+
+                export namespace Tiers {
+                    export interface Item {
+                        /** Upper bound of the tier as a decimal string. Absent for the open last tier. */
+                        upTo?: string;
+                        /** Price per Per units in the tier, in cents (minor currency units) as a decimal string: $0.005 is "0.5". */
+                        unitAmount: string;
+                        /** Flat amount charged for the tier, in cents (minor currency units). */
+                        flatAmountMinor?: number;
+                    }
+                }
+            }
+        }
+    }
 }

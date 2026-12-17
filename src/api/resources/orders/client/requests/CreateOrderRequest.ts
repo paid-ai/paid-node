@@ -26,6 +26,10 @@ export interface CreateOrderRequest {
     autoPostInvoices?: boolean;
     autoSendBillingEmails?: boolean;
     autoSendPaymentEmails?: boolean;
+    /** Whether the order's invoices include your account's payment instructions. Omitted, the order takes your account's default setting. The customer's virtual bank account is set separately, by showVirtualBankAccount. */
+    showBankDetails?: boolean;
+    /** Whether the order's invoices include the customer's virtual bank account, when they have one in the invoice's currency. Omitted, the order takes your account's default setting. Needs virtual bank accounts enabled for your organization (`403 FEATURE_NOT_ENABLED` otherwise). */
+    showVirtualBankAccount?: boolean;
     lines?: Paid.CreateOrderLineRequest[];
     billingFrequencyOverride?: Paid.OrderBillingFrequencyOverride;
     /** Purchase order number printed on invoices generated from this order. */

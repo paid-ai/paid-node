@@ -14,6 +14,10 @@ describe("Amendments", () => {
             orderVersion: 1.1,
             currency: "currency",
             effectiveDate: "effectiveDate",
+            scheduled: true,
+            linesChangedLater: [
+                { orderLineId: "orderLineId", amendmentId: "amendmentId", effectiveDate: "effectiveDate" },
+            ],
             amendable: true,
             notAmendableCode: "notAmendableCode",
             notAmendableReason: "notAmendableReason",
@@ -52,6 +56,7 @@ describe("Amendments", () => {
                         },
                     ],
                     lockedReason: "lockedReason",
+                    lockedCode: "lockedCode",
                 },
             ],
             addAttribute: {
@@ -63,6 +68,7 @@ describe("Amendments", () => {
                         options: [{ value: "none", isDefault: true }],
                     },
                 ],
+                refused: [{ pricing: "meteredUsage", code: "code", reason: "reason" }],
             },
             stubPeriodExists: true,
             orderTerm: {
@@ -75,6 +81,7 @@ describe("Amendments", () => {
                     },
                 ],
             },
+            orderTermRefused: { code: "code", reason: "reason" },
             currentPeriodEnd: "currentPeriodEnd",
         };
         server
@@ -93,6 +100,14 @@ describe("Amendments", () => {
             orderVersion: 1.1,
             currency: "currency",
             effectiveDate: "effectiveDate",
+            scheduled: true,
+            linesChangedLater: [
+                {
+                    orderLineId: "orderLineId",
+                    amendmentId: "amendmentId",
+                    effectiveDate: "effectiveDate",
+                },
+            ],
             amendable: true,
             notAmendableCode: "notAmendableCode",
             notAmendableReason: "notAmendableReason",
@@ -145,6 +160,7 @@ describe("Amendments", () => {
                         },
                     ],
                     lockedReason: "lockedReason",
+                    lockedCode: "lockedCode",
                 },
             ],
             addAttribute: {
@@ -159,6 +175,13 @@ describe("Amendments", () => {
                             },
                         ],
                         axis: "chargeStub",
+                    },
+                ],
+                refused: [
+                    {
+                        pricing: "meteredUsage",
+                        code: "code",
+                        reason: "reason",
                     },
                 ],
             },
@@ -178,6 +201,10 @@ describe("Amendments", () => {
                         axis: "money",
                     },
                 ],
+            },
+            orderTermRefused: {
+                code: "code",
+                reason: "reason",
             },
             currentPeriodEnd: "currentPeriodEnd",
         });
@@ -301,6 +328,16 @@ describe("Amendments", () => {
                 copies: [{ orderLineAttributeId: "orderLineAttributeId", intentIndex: 1 }],
                 adds: [{ intentIndex: 1 }],
                 orderTerm: { newEndDate: "newEndDate", intentIndex: 1 },
+                pendingProrations: [
+                    {
+                        direction: "credit",
+                        fromDate: "fromDate",
+                        forecastAmountMinor: 1.1,
+                        currency: "currency",
+                        intentIndex: 1,
+                        moneyEffectIndex: 1,
+                    },
+                ],
             },
             moneyEffects: [
                 {
@@ -315,6 +352,10 @@ describe("Amendments", () => {
                     remainingDays: 1.1,
                     totalDaysInCycle: 1.1,
                     billing: "inline",
+                    pending: true,
+                    computedAt: "firstBillingRunOnOrAfter",
+                    date: "date",
+                    billsOn: "billsOn",
                 },
             ],
             creditEffects: [
@@ -324,6 +365,7 @@ describe("Amendments", () => {
                     orderLineAttributeId: "orderLineAttributeId",
                     at: "at",
                     creditAmount: 1.1,
+                    creditAmountDecimal: "creditAmountDecimal",
                     hasInfiniteCredits: true,
                 },
             ],
@@ -342,6 +384,7 @@ describe("Amendments", () => {
                 },
             ],
             planHash: "planHash",
+            scheduled: true,
         };
         server
             .mockEndpoint()
@@ -397,6 +440,16 @@ describe("Amendments", () => {
                     newEndDate: "newEndDate",
                     intentIndex: 1,
                 },
+                pendingProrations: [
+                    {
+                        direction: "credit",
+                        fromDate: "fromDate",
+                        forecastAmountMinor: 1.1,
+                        currency: "currency",
+                        intentIndex: 1,
+                        moneyEffectIndex: 1,
+                    },
+                ],
             },
             moneyEffects: [
                 {
@@ -411,6 +464,10 @@ describe("Amendments", () => {
                     remainingDays: 1.1,
                     totalDaysInCycle: 1.1,
                     billing: "inline",
+                    pending: true,
+                    computedAt: "firstBillingRunOnOrAfter",
+                    date: "date",
+                    billsOn: "billsOn",
                 },
             ],
             creditEffects: [
@@ -420,6 +477,7 @@ describe("Amendments", () => {
                     orderLineAttributeId: "orderLineAttributeId",
                     at: "at",
                     creditAmount: 1.1,
+                    creditAmountDecimal: "creditAmountDecimal",
                     hasInfiniteCredits: true,
                 },
             ],
@@ -456,6 +514,7 @@ describe("Amendments", () => {
                 },
             ],
             planHash: "planHash",
+            scheduled: true,
         });
     });
 
@@ -684,6 +743,16 @@ describe("Amendments", () => {
                     copies: [{ orderLineAttributeId: "orderLineAttributeId", intentIndex: 1 }],
                     adds: [{ intentIndex: 1 }],
                     orderTerm: { newEndDate: "newEndDate", intentIndex: 1 },
+                    pendingProrations: [
+                        {
+                            direction: "credit",
+                            fromDate: "fromDate",
+                            forecastAmountMinor: 1.1,
+                            currency: "currency",
+                            intentIndex: 1,
+                            moneyEffectIndex: 1,
+                        },
+                    ],
                 },
                 moneyEffects: [
                     {
@@ -707,7 +776,9 @@ describe("Amendments", () => {
                 ],
                 stateDiff: [{ intentIndex: 1, change: "added" }],
                 planHash: "planHash",
+                scheduled: true,
             },
+            status: "scheduled",
         };
         server
             .mockEndpoint()
@@ -770,6 +841,16 @@ describe("Amendments", () => {
                         newEndDate: "newEndDate",
                         intentIndex: 1,
                     },
+                    pendingProrations: [
+                        {
+                            direction: "credit",
+                            fromDate: "fromDate",
+                            forecastAmountMinor: 1.1,
+                            currency: "currency",
+                            intentIndex: 1,
+                            moneyEffectIndex: 1,
+                        },
+                    ],
                 },
                 moneyEffects: [
                     {
@@ -814,7 +895,9 @@ describe("Amendments", () => {
                     },
                 ],
                 planHash: "planHash",
+                scheduled: true,
             },
+            status: "scheduled",
         });
     });
 
@@ -1014,6 +1097,288 @@ describe("Amendments", () => {
                         newQuantity: 1,
                     },
                 ],
+            });
+        }).rejects.toThrow(Paid.InternalServerError);
+    });
+
+    test("listScheduledOrderAmendments (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            amendments: [
+                {
+                    id: "id",
+                    orderId: "orderId",
+                    effectiveDate: "effectiveDate",
+                    createdAt: "createdAt",
+                    versionAfter: 1.1,
+                    status: "scheduled",
+                    endedLineIds: ["endedLineIds"],
+                    createdLineIds: ["createdLineIds"],
+                    canceledAt: "canceledAt",
+                    cancelReason: "cancelReason",
+                    plan: {
+                        planVersion: 1.1,
+                        orderId: "orderId",
+                        orderVersion: 1.1,
+                        effectiveDate: "effectiveDate",
+                        operations: {},
+                        moneyEffects: null,
+                        creditEffects: null,
+                        treatmentsResolved: null,
+                        stateDiff: null,
+                        planHash: "planHash",
+                    },
+                },
+            ],
+        };
+        server
+            .mockEndpoint()
+            .get("/orders/orderId/amendments/scheduled")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.amendments.listScheduledOrderAmendments({
+            orderId: "orderId",
+        });
+        expect(response).toEqual({
+            amendments: [
+                {
+                    id: "id",
+                    orderId: "orderId",
+                    effectiveDate: "effectiveDate",
+                    createdAt: "createdAt",
+                    versionAfter: 1.1,
+                    status: "scheduled",
+                    endedLineIds: ["endedLineIds"],
+                    createdLineIds: ["createdLineIds"],
+                    canceledAt: "canceledAt",
+                    cancelReason: "cancelReason",
+                    plan: {
+                        planVersion: 1.1,
+                        orderId: "orderId",
+                        orderVersion: 1.1,
+                        effectiveDate: "effectiveDate",
+                        operations: {},
+                        moneyEffects: null,
+                        creditEffects: null,
+                        treatmentsResolved: null,
+                        stateDiff: null,
+                        planHash: "planHash",
+                    },
+                },
+            ],
+        });
+    });
+
+    test("listScheduledOrderAmendments (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .get("/orders/orderId/amendments/scheduled")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.listScheduledOrderAmendments({
+                orderId: "orderId",
+            });
+        }).rejects.toThrow(Paid.ForbiddenError);
+    });
+
+    test("listScheduledOrderAmendments (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .get("/orders/orderId/amendments/scheduled")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.listScheduledOrderAmendments({
+                orderId: "orderId",
+            });
+        }).rejects.toThrow(Paid.NotFoundError);
+    });
+
+    test("listScheduledOrderAmendments (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .get("/orders/orderId/amendments/scheduled")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.listScheduledOrderAmendments({
+                orderId: "orderId",
+            });
+        }).rejects.toThrow(Paid.InternalServerError);
+    });
+
+    test("cancelScheduledOrderAmendment (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = { orderVersion: 1 };
+        const rawResponseBody = {
+            orderId: "orderId",
+            amendmentId: "amendmentId",
+            version: 1.1,
+            status: "canceled",
+            canceledAt: "canceledAt",
+        };
+        server
+            .mockEndpoint()
+            .post("/orders/orderId/amendments/amendmentId/cancel")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.amendments.cancelScheduledOrderAmendment({
+            orderId: "orderId",
+            amendmentId: "amendmentId",
+            orderVersion: 1,
+        });
+        expect(response).toEqual({
+            orderId: "orderId",
+            amendmentId: "amendmentId",
+            version: 1.1,
+            status: "canceled",
+            canceledAt: "canceledAt",
+        });
+    });
+
+    test("cancelScheduledOrderAmendment (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = { orderVersion: 1 };
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .post("/orders/orderId/amendments/amendmentId/cancel")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.cancelScheduledOrderAmendment({
+                orderId: "orderId",
+                amendmentId: "amendmentId",
+                orderVersion: 1,
+            });
+        }).rejects.toThrow(Paid.BadRequestError);
+    });
+
+    test("cancelScheduledOrderAmendment (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = { orderVersion: 1 };
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .post("/orders/orderId/amendments/amendmentId/cancel")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.cancelScheduledOrderAmendment({
+                orderId: "orderId",
+                amendmentId: "amendmentId",
+                orderVersion: 1,
+            });
+        }).rejects.toThrow(Paid.ForbiddenError);
+    });
+
+    test("cancelScheduledOrderAmendment (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = { orderVersion: 1 };
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .post("/orders/orderId/amendments/amendmentId/cancel")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.cancelScheduledOrderAmendment({
+                orderId: "orderId",
+                amendmentId: "amendmentId",
+                orderVersion: 1,
+            });
+        }).rejects.toThrow(Paid.NotFoundError);
+    });
+
+    test("cancelScheduledOrderAmendment (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = { orderVersion: 1 };
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .post("/orders/orderId/amendments/amendmentId/cancel")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.cancelScheduledOrderAmendment({
+                orderId: "orderId",
+                amendmentId: "amendmentId",
+                orderVersion: 1,
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("cancelScheduledOrderAmendment (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = { orderVersion: 1 };
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .post("/orders/orderId/amendments/amendmentId/cancel")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.amendments.cancelScheduledOrderAmendment({
+                orderId: "orderId",
+                amendmentId: "amendmentId",
+                orderVersion: 1,
             });
         }).rejects.toThrow(Paid.InternalServerError);
     });
