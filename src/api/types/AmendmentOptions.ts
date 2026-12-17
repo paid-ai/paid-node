@@ -9,8 +9,12 @@ export interface AmendmentOptions {
     orderVersion: number;
     /** Order currency (ISO 4217). */
     currency: string;
-    /** When an amendment submitted now takes effect. */
+    /** When an amendment submitted with these options takes effect: now, or the later day passed as `effectiveDate`. */
     effectiveDate: string;
+    /** True when asked for a later day: lines and choices are the order as of that date, after every amendment scheduled before it (its new lines included). */
+    scheduled?: boolean;
+    /** Lines an amendment scheduled after `effectiveDate` already ends: date a change to them on or after that date, or cancel that amendment first. */
+    linesChangedLater?: Paid.AmendmentLineChangedLater[];
     /** False when the order cannot be amended right now. */
     amendable: boolean;
     /** Machine-readable reason when `amendable` is false. */
@@ -22,6 +26,7 @@ export interface AmendmentOptions {
     /** True when an attribute added now would have a partial period before the next order anchor. When false, every `chargeStub` choice degenerates to the plain full-cycle add. */
     stubPeriodExists?: boolean;
     orderTerm?: Paid.AmendmentIntentOptions;
+    orderTermRefused?: Paid.AmendmentOrderTermRefusal;
     /** Last day of the current billing period. Natural cancel-renewal target. */
     currentPeriodEnd?: string;
     /** Accepts any additional properties */

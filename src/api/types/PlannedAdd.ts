@@ -17,6 +17,8 @@ export interface PlannedAdd {
     /** How to charge the partial first period when adding an attribute mid-cycle. */
     chargeStub?: PlannedAdd.ChargeStub;
     creditGrant?: Paid.CreditGrantValue;
+    /** The day a proration line bills, when not the effective date. */
+    billOn?: string;
     /** Accepts any additional properties */
     [key: string]: any;
 }

@@ -3,20 +3,21 @@
 export interface CreditGrantResult {
     /** Whole-credit projection of the amount granted, truncated toward zero. May be 0 for a sub-unit grant. Exact for values within ±2^53; see amountDecimal for the exact value at any magnitude. */
     amount: number;
-    /** Exact number of credits granted, as a decimal string. Exact at any magnitude, and at the full 6 decimal places. */
+    /** Exact number of credits granted, as a decimal string. Exact at any magnitude and at every decimal place the value carries. */
     amountDecimal: string;
     /** When these credits become spendable, as an RFC3339 datetime with timezone. */
     startsAt: string;
     /** When these credits expire, as an RFC3339 datetime with timezone. Null when the credits do not expire. */
     expiresAt: string | null;
-    /** Credit grants are active immediately when created. */
+    /** `scheduled` when `startsAt` is in the future, otherwise `active`. */
     status: CreditGrantResult.Status;
 }
 
 export namespace CreditGrantResult {
-    /** Credit grants are active immediately when created. */
+    /** `scheduled` when `startsAt` is in the future, otherwise `active`. */
     export const Status = {
         Active: "active",
+        Scheduled: "scheduled",
     } as const;
     export type Status = (typeof Status)[keyof typeof Status];
 }

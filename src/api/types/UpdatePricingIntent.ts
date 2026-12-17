@@ -5,7 +5,7 @@ export interface UpdatePricingIntent {
     orderLineAttributeId: string;
     /** New unit price. Prefer this over `newPricing` when you are only changing the rate. Amount in cents (minor currency units). */
     newUnitPriceMinor?: number;
-    /** Full pricing JSON. Prefer `addFromCatalog` or `newUnitPriceMinor` unless you are replacing the pricing shape. */
+    /** The full new pricing. Copy the unitPriceDecimal of each rate you aren't changing. To set a new price that replaces a saved sub-cent price, send it as unitPriceDecimal, even a whole number such as "500" or "0"; this needs sub-cent pricing to be on for your organization. unitPrice alone never clears a saved sub-cent price, and one you leave out is kept only while the rate is unchanged. See [Sub-cent pricing](https://docs.paid.ai/documentation/billing/sub-cent-pricing). */
     newPricing?: Record<string, unknown>;
     /** Optional quantity change in the same intent. */
     newQuantity?: number;

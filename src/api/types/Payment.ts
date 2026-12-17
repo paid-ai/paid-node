@@ -11,14 +11,16 @@ export interface Payment {
     invoiceId: string | null;
     /** The order this payment relates to, when known. */
     orderId: string | null;
-    /** Payment amount in cents (minor currency units). */
+    /** Payment amount in the currency's ISO 4217 minor units: cents for USD, whole yen for JPY. */
     amount: number;
-    /** Portion of the amount already allocated to invoice lines, in cents. */
+    /** Portion allocated to invoice lines, in the currency's ISO 4217 minor units. */
     allocatedAmount: number;
-    /** Unallocated remainder of the payment, in cents. */
+    /** Unallocated remainder, in the currency's ISO 4217 minor units. */
     balance: number;
     /** Three-letter ISO currency code. */
     currency: string;
+    /** Deprecated: the currency's ISO 4217 decimals, which every amount here is in: 2 for USD (4999 is $49.99), 0 for JPY (1500 is ¥1,500). Divide amounts by 10^currencyDecimals; never assume 100. */
+    currencyDecimals: number;
     /** When the payment was made. */
     paymentDate: string;
     /** How the payment was made, e.g. creditCard, bankTransfer, ach, cash, or check. */
