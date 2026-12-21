@@ -89,6 +89,18 @@ export class AISDKSpanProcessor implements SpanProcessor {
             }
         }
 
+        // From AI SDK 6, ai.usage.inputTokens is the total (uncached + cache reads + cache writes) and the split
+        // is in ai.usage.inputTokenDetails.*. input_tokens stays the total; send the cache counts in their own
+        // fields, with the names the OpenAI and Anthropic wrappers use.
+        const cacheReadTokens = attrs["ai.usage.inputTokenDetails.cacheReadTokens"];
+        const cacheWriteTokens = attrs["ai.usage.inputTokenDetails.cacheWriteTokens"];
+        if (cacheReadTokens !== undefined) {
+            attrs["gen_ai.usage.cached_input_tokens"] = cacheReadTokens;
+        }
+        if (cacheWriteTokens !== undefined) {
+            attrs["gen_ai.usage.cache_creation_input_tokens"] = cacheWriteTokens;
+        }
+
         // Calculate total tokens if we have input and output
         // Support both AI SDK v4 (promptTokens) and v5 (inputTokens)
         const inputTokens = (attrs["ai.usage.promptTokens"] ?? attrs["ai.usage.inputTokens"]) as number | undefined;
