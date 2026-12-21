@@ -46,7 +46,18 @@ function extractUsageMetrics(usage: any): Record<string, any> {
     const usageAttrs: Record<string, any> = {};
     const inputTokens = usage.promptTokens || usage.prompt_tokens || usage.inputTokens;
     const outputTokens = usage.completionTokens || usage.completion_tokens || usage.outputTokens;
-    const cachedTokens = usage.cachedPromptTokens || usage.cached_prompt_tokens || usage.cachedInputTokens;
+    let cachedTokens = usage.cachedPromptTokens || usage.cached_prompt_tokens || usage.cachedInputTokens;
+
+    // From AI SDK 6, inputTokens is the total (uncached + cache reads + cache writes) and the split is in
+    // inputTokenDetails. Keep the total as input_tokens, like the OpenAI wrapper, and send the cache counts in
+    // their own fields: AI SDK 7 has no cachedInputTokens, and the writes were never sent.
+    const details = usage.inputTokenDetails;
+    if (details?.cacheReadTokens !== undefined) {
+        cachedTokens = details.cacheReadTokens;
+    }
+    if (details?.cacheWriteTokens !== undefined) {
+        usageAttrs["gen_ai.usage.cache_creation_input_tokens"] = details.cacheWriteTokens;
+    }
 
     if (inputTokens !== undefined) {
         usageAttrs["gen_ai.usage.input_tokens"] = inputTokens;
