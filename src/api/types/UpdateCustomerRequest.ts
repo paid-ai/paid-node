@@ -10,6 +10,7 @@ export interface UpdateCustomerRequest {
     website?: string;
     externalId?: string | null;
     billingAddress?: Paid.CustomerBillingAddressInput | null;
+    shippingAddress?: Paid.CustomerShippingAddressInput | null;
     creationState?: Paid.CustomerCreationState;
     churnDate?: string | null;
     vatNumber?: string | null;

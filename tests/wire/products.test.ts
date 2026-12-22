@@ -229,11 +229,23 @@ describe("Products", () => {
                         pricingModel: "PerUnit",
                         billingFrequency: "Monthly",
                         billingType: "Advance",
+                        overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                         pricePoints: [
                             {
                                 currency: "USD",
                                 unitPrice: 99,
-                                tiers: [{ lowerBound: 0, tierBillingType: "perUnit", unitAmount: 10, upperBound: 100 }],
+                                unitPriceDecimal: "0.025",
+                                tiers: [
+                                    {
+                                        flatAmountDecimal: "0.025",
+                                        unitAmountDecimal: "0.025",
+                                        lowerBound: 0,
+                                        tierBillingType: "perUnit",
+                                        unitAmount: 10,
+                                        upperBound: 100,
+                                    },
+                                ],
+                                minimumChargeDecimal: "50000",
                             },
                         ],
                     },
@@ -245,6 +257,7 @@ describe("Products", () => {
                             recipient: "organization",
                             isInfiniteTotal: false,
                             allocationCadence: "upfront",
+                            overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                         },
                     ],
                 },
@@ -278,18 +291,26 @@ describe("Products", () => {
                         pricingModel: "PerUnit",
                         billingFrequency: "Monthly",
                         billingType: "Advance",
+                        overageUnitPricesDecimal: {
+                            USD: "0.4",
+                            EUR: "0.35",
+                        },
                         pricePoints: [
                             {
                                 currency: "USD",
                                 unitPrice: 99,
+                                unitPriceDecimal: "0.025",
                                 tiers: [
                                     {
+                                        flatAmountDecimal: "0.025",
+                                        unitAmountDecimal: "0.025",
                                         lowerBound: 0,
                                         tierBillingType: "perUnit",
                                         unitAmount: 10,
                                         upperBound: 100,
                                     },
                                 ],
+                                minimumChargeDecimal: "50000",
                             },
                         ],
                     },
@@ -301,6 +322,10 @@ describe("Products", () => {
                             recipient: "organization",
                             isInfiniteTotal: false,
                             allocationCadence: "upfront",
+                            overageUnitPricesDecimal: {
+                                USD: "0.4",
+                                EUR: "0.35",
+                            },
                         },
                     ],
                 },
@@ -377,11 +402,23 @@ describe("Products", () => {
                         pricingModel: "PerUnit",
                         billingFrequency: "Monthly",
                         billingType: "Advance",
+                        overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                         pricePoints: [
                             {
                                 currency: "USD",
                                 unitPrice: 99,
-                                tiers: [{ lowerBound: 0, tierBillingType: "perUnit", unitAmount: 10, upperBound: 100 }],
+                                unitPriceDecimal: "0.025",
+                                tiers: [
+                                    {
+                                        flatAmountDecimal: "0.025",
+                                        unitAmountDecimal: "0.025",
+                                        lowerBound: 0,
+                                        tierBillingType: "perUnit",
+                                        unitAmount: 10,
+                                        upperBound: 100,
+                                    },
+                                ],
+                                minimumChargeDecimal: "50000",
                             },
                         ],
                     },
@@ -393,6 +430,7 @@ describe("Products", () => {
                             recipient: "organization",
                             isInfiniteTotal: false,
                             allocationCadence: "upfront",
+                            overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                         },
                     ],
                 },
@@ -434,18 +472,26 @@ describe("Products", () => {
                         pricingModel: "PerUnit",
                         billingFrequency: "Monthly",
                         billingType: "Advance",
+                        overageUnitPricesDecimal: {
+                            USD: "0.4",
+                            EUR: "0.35",
+                        },
                         pricePoints: [
                             {
                                 currency: "USD",
                                 unitPrice: 99,
+                                unitPriceDecimal: "0.025",
                                 tiers: [
                                     {
+                                        flatAmountDecimal: "0.025",
+                                        unitAmountDecimal: "0.025",
                                         lowerBound: 0,
                                         tierBillingType: "perUnit",
                                         unitAmount: 10,
                                         upperBound: 100,
                                     },
                                 ],
+                                minimumChargeDecimal: "50000",
                             },
                         ],
                     },
@@ -457,6 +503,10 @@ describe("Products", () => {
                             recipient: "organization",
                             isInfiniteTotal: false,
                             allocationCadence: "upfront",
+                            overageUnitPricesDecimal: {
+                                USD: "0.4",
+                                EUR: "0.35",
+                            },
                         },
                     ],
                 },
@@ -540,6 +590,28 @@ describe("Products", () => {
             .put("/products/id")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.products.updateProductById({
+                id: "id",
+                body: {},
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("updateProductById (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .put("/products/id")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
@@ -579,11 +651,23 @@ describe("Products", () => {
                         pricingModel: "PerUnit",
                         billingFrequency: "Monthly",
                         billingType: "Advance",
+                        overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                         pricePoints: [
                             {
                                 currency: "USD",
                                 unitPrice: 99,
-                                tiers: [{ lowerBound: 0, tierBillingType: "perUnit", unitAmount: 10, upperBound: 100 }],
+                                unitPriceDecimal: "0.025",
+                                tiers: [
+                                    {
+                                        flatAmountDecimal: "0.025",
+                                        unitAmountDecimal: "0.025",
+                                        lowerBound: 0,
+                                        tierBillingType: "perUnit",
+                                        unitAmount: 10,
+                                        upperBound: 100,
+                                    },
+                                ],
+                                minimumChargeDecimal: "50000",
                             },
                         ],
                     },
@@ -595,6 +679,7 @@ describe("Products", () => {
                             recipient: "organization",
                             isInfiniteTotal: false,
                             allocationCadence: "upfront",
+                            overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                         },
                     ],
                 },
@@ -634,18 +719,26 @@ describe("Products", () => {
                         pricingModel: "PerUnit",
                         billingFrequency: "Monthly",
                         billingType: "Advance",
+                        overageUnitPricesDecimal: {
+                            USD: "0.4",
+                            EUR: "0.35",
+                        },
                         pricePoints: [
                             {
                                 currency: "USD",
                                 unitPrice: 99,
+                                unitPriceDecimal: "0.025",
                                 tiers: [
                                     {
+                                        flatAmountDecimal: "0.025",
+                                        unitAmountDecimal: "0.025",
                                         lowerBound: 0,
                                         tierBillingType: "perUnit",
                                         unitAmount: 10,
                                         upperBound: 100,
                                     },
                                 ],
+                                minimumChargeDecimal: "50000",
                             },
                         ],
                     },
@@ -657,6 +750,10 @@ describe("Products", () => {
                             recipient: "organization",
                             isInfiniteTotal: false,
                             allocationCadence: "upfront",
+                            overageUnitPricesDecimal: {
+                                USD: "0.4",
+                                EUR: "0.35",
+                            },
                         },
                     ],
                 },
@@ -751,11 +848,23 @@ describe("Products", () => {
                         pricingModel: "PerUnit",
                         billingFrequency: "Monthly",
                         billingType: "Advance",
+                        overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                         pricePoints: [
                             {
                                 currency: "USD",
                                 unitPrice: 99,
-                                tiers: [{ lowerBound: 0, tierBillingType: "perUnit", unitAmount: 10, upperBound: 100 }],
+                                unitPriceDecimal: "0.025",
+                                tiers: [
+                                    {
+                                        flatAmountDecimal: "0.025",
+                                        unitAmountDecimal: "0.025",
+                                        lowerBound: 0,
+                                        tierBillingType: "perUnit",
+                                        unitAmount: 10,
+                                        upperBound: 100,
+                                    },
+                                ],
+                                minimumChargeDecimal: "50000",
                             },
                         ],
                     },
@@ -767,6 +876,7 @@ describe("Products", () => {
                             recipient: "organization",
                             isInfiniteTotal: false,
                             allocationCadence: "upfront",
+                            overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                         },
                     ],
                 },
@@ -808,18 +918,26 @@ describe("Products", () => {
                         pricingModel: "PerUnit",
                         billingFrequency: "Monthly",
                         billingType: "Advance",
+                        overageUnitPricesDecimal: {
+                            USD: "0.4",
+                            EUR: "0.35",
+                        },
                         pricePoints: [
                             {
                                 currency: "USD",
                                 unitPrice: 99,
+                                unitPriceDecimal: "0.025",
                                 tiers: [
                                     {
+                                        flatAmountDecimal: "0.025",
+                                        unitAmountDecimal: "0.025",
                                         lowerBound: 0,
                                         tierBillingType: "perUnit",
                                         unitAmount: 10,
                                         upperBound: 100,
                                     },
                                 ],
+                                minimumChargeDecimal: "50000",
                             },
                         ],
                     },
@@ -831,6 +949,10 @@ describe("Products", () => {
                             recipient: "organization",
                             isInfiniteTotal: false,
                             allocationCadence: "upfront",
+                            overageUnitPricesDecimal: {
+                                USD: "0.4",
+                                EUR: "0.35",
+                            },
                         },
                     ],
                 },
@@ -905,6 +1027,28 @@ describe("Products", () => {
     });
 
     test("updateProductByExternalId (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .put("/products/external/externalId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.products.updateProductByExternalId({
+                externalId: "externalId",
+                body: {},
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("updateProductByExternalId (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new PaidClient({ token: "test", environment: server.baseUrl });
         const rawRequestBody = {};

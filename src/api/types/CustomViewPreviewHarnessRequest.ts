@@ -3,6 +3,8 @@
 import type * as Paid from "../index.js";
 
 export interface CustomViewPreviewHarnessRequest {
+    /** Deprecated and ignored: the view is no longer sent it, since every amount is in the currency's ISO 4217 minor unit. */
+    storedCurrencyDecimals?: Record<string, number>;
     context?: Paid.CustomViewDataContext;
     /** The raw, self-contained HTML render bundle to preview — the SAME string you would pass to createCustomView. Pass it verbatim; do NOT escape `</script>`, backticks, or quotes yourself (that is exactly what this endpoint does for you). */
     renderBundle: string;

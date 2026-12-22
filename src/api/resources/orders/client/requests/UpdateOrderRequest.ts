@@ -25,6 +25,12 @@ export interface UpdateOrderRequest {
     autoPostInvoices?: boolean;
     autoSendBillingEmails?: boolean;
     autoSendPaymentEmails?: boolean;
+    /** Whether the order's invoices include your account's payment instructions. Omitted, the setting is unchanged. The customer's virtual bank account is set separately, by showVirtualBankAccount. */
+    showBankDetails?: boolean;
+    /** Whether the order's invoices include the customer's virtual bank account, when they have one in the invoice's currency. Omitted, the setting is unchanged. Needs virtual bank accounts enabled for your organization (`403 FEATURE_NOT_ENABLED` otherwise). */
+    showVirtualBankAccount?: boolean;
+    /** Which of the billed customer's addresses the order's invoices show as Ship to, beside Bill to: `shipping` for its shipping address, which tax is then calculated on, `billing` for its billing address, or null for no Ship to. Omitted, the setting is unchanged. `shipping` needs a shipping address on the customer the order bills (`400 SHIPPING_ADDRESS_MISSING` otherwise). Invoices already generated do not change. */
+    shipTo?: UpdateOrderRequest.ShipTo | null;
     /** Purchase order number printed on invoices generated from this order. */
     purchaseOrderReference?: string | null;
 }
@@ -39,4 +45,10 @@ export namespace UpdateOrderRequest {
         Net90: "Net90",
     } as const;
     export type PaymentTerms = (typeof PaymentTerms)[keyof typeof PaymentTerms];
+    /** Which of the billed customer's addresses the order's invoices show as Ship to, beside Bill to: `shipping` for its shipping address, which tax is then calculated on, `billing` for its billing address, or null for no Ship to. Omitted, the setting is unchanged. `shipping` needs a shipping address on the customer the order bills (`400 SHIPPING_ADDRESS_MISSING` otherwise). Invoices already generated do not change. */
+    export const ShipTo = {
+        Shipping: "shipping",
+        Billing: "billing",
+    } as const;
+    export type ShipTo = (typeof ShipTo)[keyof typeof ShipTo];
 }

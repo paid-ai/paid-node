@@ -12,6 +12,7 @@ export interface Customer {
     website: string;
     externalId: string | null;
     billingAddress: Paid.CustomerBillingAddressResponse | null;
+    shippingAddress?: Paid.CustomerShippingAddressResponse | null;
     creationState: Paid.CustomerCreationState;
     /** Customer status: churned when the customer is marked as churned, active otherwise. */
     status: Customer.Status;

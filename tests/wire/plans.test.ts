@@ -15,6 +15,7 @@ describe("Plans", () => {
                     id: "id",
                     productId: "productId",
                     name: "name",
+                    displayName: "displayName",
                     externalId: "externalId",
                     supportedCurrencies: ["supportedCurrencies"],
                     isDefault: true,
@@ -28,8 +29,16 @@ describe("Plans", () => {
                             productAttributeId: "productAttributeId",
                             name: "name",
                             active: true,
-                            pricing: null,
-                            creditBenefits: [{ id: "id", amount: 1.1 }],
+                            pricing: {
+                                pricingType: null,
+                                chargeType: "chargeType",
+                                pricingModel: "pricingModel",
+                                pricePoints: [{ key: "value" }],
+                                overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
+                            },
+                            creditBenefits: [
+                                { id: "id", amount: 1.1, overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" } },
+                            ],
                         },
                     ],
                 },
@@ -45,6 +54,7 @@ describe("Plans", () => {
                     id: "id",
                     productId: "productId",
                     name: "name",
+                    displayName: "displayName",
                     externalId: "externalId",
                     supportedCurrencies: ["supportedCurrencies"],
                     isDefault: true,
@@ -58,11 +68,28 @@ describe("Plans", () => {
                             productAttributeId: "productAttributeId",
                             name: "name",
                             active: true,
-                            pricing: null,
+                            pricing: {
+                                pricingType: null,
+                                chargeType: "chargeType",
+                                pricingModel: "pricingModel",
+                                pricePoints: [
+                                    {
+                                        key: "value",
+                                    },
+                                ],
+                                overageUnitPricesDecimal: {
+                                    USD: "0.4",
+                                    EUR: "0.35",
+                                },
+                            },
                             creditBenefits: [
                                 {
                                     id: "id",
                                     amount: 1.1,
+                                    overageUnitPricesDecimal: {
+                                        USD: "0.4",
+                                        EUR: "0.35",
+                                    },
                                 },
                             ],
                         },
@@ -146,6 +173,7 @@ describe("Plans", () => {
             id: "id",
             productId: "productId",
             name: "name",
+            displayName: "displayName",
             externalId: "externalId",
             supportedCurrencies: ["supportedCurrencies"],
             isDefault: true,
@@ -164,8 +192,9 @@ describe("Plans", () => {
                         chargeType: "chargeType",
                         pricingModel: "pricingModel",
                         pricePoints: [{ key: "value" }],
+                        overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                     },
-                    creditBenefits: [{ id: "id", amount: 1.1 }],
+                    creditBenefits: [{ id: "id", amount: 1.1, overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" } }],
                 },
             ],
         };
@@ -200,6 +229,7 @@ describe("Plans", () => {
             id: "id",
             productId: "productId",
             name: "name",
+            displayName: "displayName",
             externalId: "externalId",
             supportedCurrencies: ["supportedCurrencies"],
             isDefault: true,
@@ -222,11 +252,19 @@ describe("Plans", () => {
                                 key: "value",
                             },
                         ],
+                        overageUnitPricesDecimal: {
+                            USD: "0.4",
+                            EUR: "0.35",
+                        },
                     },
                     creditBenefits: [
                         {
                             id: "id",
                             amount: 1.1,
+                            overageUnitPricesDecimal: {
+                                USD: "0.4",
+                                EUR: "0.35",
+                            },
                         },
                     ],
                 },
@@ -519,6 +557,89 @@ describe("Plans", () => {
             .post("/plans/")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.plans.createPlan({
+                productId: "x",
+                attributes: [
+                    {
+                        productAttributeId: "x",
+                        pricing: {
+                            pricingType: "RecurringPerUnit",
+                            billingFrequency: "Monthly",
+                            pricePoints: [
+                                {
+                                    currency: "x",
+                                    unitPrice: 1,
+                                },
+                                {
+                                    currency: "x",
+                                    unitPrice: 1,
+                                },
+                            ],
+                        },
+                    },
+                    {
+                        productAttributeId: "x",
+                        pricing: {
+                            pricingType: "RecurringPerUnit",
+                            billingFrequency: "Monthly",
+                            pricePoints: [
+                                {
+                                    currency: "x",
+                                    unitPrice: 1,
+                                },
+                                {
+                                    currency: "x",
+                                    unitPrice: 1,
+                                },
+                            ],
+                        },
+                    },
+                ],
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("createPlan (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = {
+            productId: "x",
+            attributes: [
+                {
+                    productAttributeId: "x",
+                    pricing: {
+                        pricingType: "RecurringPerUnit",
+                        billingFrequency: "Monthly",
+                        pricePoints: [
+                            { currency: "x", unitPrice: 1 },
+                            { currency: "x", unitPrice: 1 },
+                        ],
+                    },
+                },
+                {
+                    productAttributeId: "x",
+                    pricing: {
+                        pricingType: "RecurringPerUnit",
+                        billingFrequency: "Monthly",
+                        pricePoints: [
+                            { currency: "x", unitPrice: 1 },
+                            { currency: "x", unitPrice: 1 },
+                        ],
+                    },
+                },
+            ],
+        };
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .post("/plans/")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
@@ -569,13 +690,14 @@ describe("Plans", () => {
     test("updatePlanUpgradePath (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new PaidClient({ token: "test", environment: server.baseUrl });
-        const rawRequestBody = { productId: "productId", groups: [{ planIds: ["planIds"] }] };
+        const rawRequestBody = { productId: "productId", groups: [{ frequency: null, planIds: ["planIds"] }] };
         const rawResponseBody = {
             data: [
                 {
                     id: "id",
                     productId: "productId",
                     name: "name",
+                    displayName: "displayName",
                     externalId: "externalId",
                     supportedCurrencies: ["supportedCurrencies"],
                     isDefault: true,
@@ -589,8 +711,16 @@ describe("Plans", () => {
                             productAttributeId: "productAttributeId",
                             name: "name",
                             active: true,
-                            pricing: null,
-                            creditBenefits: [{ id: "id", amount: 1.1 }],
+                            pricing: {
+                                pricingType: null,
+                                chargeType: "chargeType",
+                                pricingModel: "pricingModel",
+                                pricePoints: [{ key: "value" }],
+                                overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
+                            },
+                            creditBenefits: [
+                                { id: "id", amount: 1.1, overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" } },
+                            ],
                         },
                     ],
                 },
@@ -609,6 +739,7 @@ describe("Plans", () => {
             productId: "productId",
             groups: [
                 {
+                    frequency: null,
                     planIds: ["planIds"],
                 },
             ],
@@ -619,6 +750,7 @@ describe("Plans", () => {
                     id: "id",
                     productId: "productId",
                     name: "name",
+                    displayName: "displayName",
                     externalId: "externalId",
                     supportedCurrencies: ["supportedCurrencies"],
                     isDefault: true,
@@ -632,11 +764,28 @@ describe("Plans", () => {
                             productAttributeId: "productAttributeId",
                             name: "name",
                             active: true,
-                            pricing: null,
+                            pricing: {
+                                pricingType: null,
+                                chargeType: "chargeType",
+                                pricingModel: "pricingModel",
+                                pricePoints: [
+                                    {
+                                        key: "value",
+                                    },
+                                ],
+                                overageUnitPricesDecimal: {
+                                    USD: "0.4",
+                                    EUR: "0.35",
+                                },
+                            },
                             creditBenefits: [
                                 {
                                     id: "id",
                                     amount: 1.1,
+                                    overageUnitPricesDecimal: {
+                                        USD: "0.4",
+                                        EUR: "0.35",
+                                    },
                                 },
                             ],
                         },
@@ -802,6 +951,7 @@ describe("Plans", () => {
             id: "id",
             productId: "productId",
             name: "name",
+            displayName: "displayName",
             externalId: "externalId",
             supportedCurrencies: ["supportedCurrencies"],
             isDefault: true,
@@ -820,8 +970,9 @@ describe("Plans", () => {
                         chargeType: "chargeType",
                         pricingModel: "pricingModel",
                         pricePoints: [{ key: "value" }],
+                        overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                     },
-                    creditBenefits: [{ id: "id", amount: 1.1 }],
+                    creditBenefits: [{ id: "id", amount: 1.1, overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" } }],
                 },
             ],
         };
@@ -834,6 +985,7 @@ describe("Plans", () => {
             id: "id",
             productId: "productId",
             name: "name",
+            displayName: "displayName",
             externalId: "externalId",
             supportedCurrencies: ["supportedCurrencies"],
             isDefault: true,
@@ -856,11 +1008,19 @@ describe("Plans", () => {
                                 key: "value",
                             },
                         ],
+                        overageUnitPricesDecimal: {
+                            USD: "0.4",
+                            EUR: "0.35",
+                        },
                     },
                     creditBenefits: [
                         {
                             id: "id",
                             amount: 1.1,
+                            overageUnitPricesDecimal: {
+                                USD: "0.4",
+                                EUR: "0.35",
+                            },
                         },
                     ],
                 },
@@ -918,6 +1078,7 @@ describe("Plans", () => {
             id: "id",
             productId: "productId",
             name: "name",
+            displayName: "displayName",
             externalId: "externalId",
             supportedCurrencies: ["supportedCurrencies"],
             isDefault: true,
@@ -936,8 +1097,9 @@ describe("Plans", () => {
                         chargeType: "chargeType",
                         pricingModel: "pricingModel",
                         pricePoints: [{ key: "value" }],
+                        overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                     },
-                    creditBenefits: [{ id: "id", amount: 1.1 }],
+                    creditBenefits: [{ id: "id", amount: 1.1, overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" } }],
                 },
             ],
         };
@@ -958,6 +1120,7 @@ describe("Plans", () => {
             id: "id",
             productId: "productId",
             name: "name",
+            displayName: "displayName",
             externalId: "externalId",
             supportedCurrencies: ["supportedCurrencies"],
             isDefault: true,
@@ -980,11 +1143,19 @@ describe("Plans", () => {
                                 key: "value",
                             },
                         ],
+                        overageUnitPricesDecimal: {
+                            USD: "0.4",
+                            EUR: "0.35",
+                        },
                     },
                     creditBenefits: [
                         {
                             id: "id",
                             amount: 1.1,
+                            overageUnitPricesDecimal: {
+                                USD: "0.4",
+                                EUR: "0.35",
+                            },
                         },
                     ],
                 },
@@ -1068,6 +1239,28 @@ describe("Plans", () => {
             .put("/plans/id")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.plans.updatePlanById({
+                id: "id",
+                body: {},
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("updatePlanById (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .put("/plans/id")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
@@ -1088,6 +1281,7 @@ describe("Plans", () => {
             id: "id",
             productId: "productId",
             name: "name",
+            displayName: "displayName",
             externalId: "externalId",
             supportedCurrencies: ["supportedCurrencies"],
             isDefault: true,
@@ -1106,8 +1300,9 @@ describe("Plans", () => {
                         chargeType: "chargeType",
                         pricingModel: "pricingModel",
                         pricePoints: [{ key: "value" }],
+                        overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                     },
-                    creditBenefits: [{ id: "id", amount: 1.1 }],
+                    creditBenefits: [{ id: "id", amount: 1.1, overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" } }],
                 },
             ],
         };
@@ -1126,6 +1321,7 @@ describe("Plans", () => {
             id: "id",
             productId: "productId",
             name: "name",
+            displayName: "displayName",
             externalId: "externalId",
             supportedCurrencies: ["supportedCurrencies"],
             isDefault: true,
@@ -1148,11 +1344,19 @@ describe("Plans", () => {
                                 key: "value",
                             },
                         ],
+                        overageUnitPricesDecimal: {
+                            USD: "0.4",
+                            EUR: "0.35",
+                        },
                     },
                     creditBenefits: [
                         {
                             id: "id",
                             amount: 1.1,
+                            overageUnitPricesDecimal: {
+                                USD: "0.4",
+                                EUR: "0.35",
+                            },
                         },
                     ],
                 },
@@ -1228,6 +1432,7 @@ describe("Plans", () => {
             id: "id",
             productId: "productId",
             name: "name",
+            displayName: "displayName",
             externalId: "externalId",
             supportedCurrencies: ["supportedCurrencies"],
             isDefault: true,
@@ -1246,8 +1451,9 @@ describe("Plans", () => {
                         chargeType: "chargeType",
                         pricingModel: "pricingModel",
                         pricePoints: [{ key: "value" }],
+                        overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" },
                     },
-                    creditBenefits: [{ id: "id", amount: 1.1 }],
+                    creditBenefits: [{ id: "id", amount: 1.1, overageUnitPricesDecimal: { USD: "0.4", EUR: "0.35" } }],
                 },
             ],
         };
@@ -1268,6 +1474,7 @@ describe("Plans", () => {
             id: "id",
             productId: "productId",
             name: "name",
+            displayName: "displayName",
             externalId: "externalId",
             supportedCurrencies: ["supportedCurrencies"],
             isDefault: true,
@@ -1290,11 +1497,19 @@ describe("Plans", () => {
                                 key: "value",
                             },
                         ],
+                        overageUnitPricesDecimal: {
+                            USD: "0.4",
+                            EUR: "0.35",
+                        },
                     },
                     creditBenefits: [
                         {
                             id: "id",
                             amount: 1.1,
+                            overageUnitPricesDecimal: {
+                                USD: "0.4",
+                                EUR: "0.35",
+                            },
                         },
                     ],
                 },
@@ -1369,6 +1584,28 @@ describe("Plans", () => {
     });
 
     test("updatePlanByExternalId (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .put("/plans/external/externalId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.plans.updatePlanByExternalId({
+                externalId: "externalId",
+                body: {},
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("updatePlanByExternalId (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new PaidClient({ token: "test", environment: server.baseUrl });
         const rawRequestBody = {};

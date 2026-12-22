@@ -15,7 +15,7 @@ export interface CreatePaymentRequest {
     customerId?: string;
     /** Your external customer ID the payment belongs to. */
     externalCustomerId?: string;
-    /** Payment amount in cents (minor currency units). */
+    /** Payment amount in the currency's ISO 4217 minor units: cents for USD, whole yen for JPY. */
     amount: number;
     /** Three-letter ISO 4217 currency code. Lowercase is accepted and stored upper-cased. */
     currency: string;

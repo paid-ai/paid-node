@@ -16,6 +16,7 @@ export interface CreateCustomerRequest {
     website?: string;
     externalId?: string | null;
     billingAddress?: Paid.CustomerBillingAddressInput | null;
+    shippingAddress?: Paid.CustomerShippingAddressInput | null;
     creationState?: Paid.CustomerCreationState;
     vatNumber?: string | null;
     metadata?: Record<string, unknown> | null;

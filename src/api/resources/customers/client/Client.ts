@@ -682,7 +682,7 @@ export class Customers {
     }
 
     /**
-     * Delete a customer by Paid display ID. Use the value returned as `customer.id`, for example `cus_abc123`. If you have your own customer ID, use `DELETE /api/v2/customers/external/{externalId}`. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 `CUSTOMER_HAS_ASSOCIATIONS` and `details` lists what is linked.
+     * Delete a customer by Paid display ID. Use the value returned as `customer.id`, for example `cus_abc123`. If you have your own customer ID, use `DELETE /api/v2/customers/external/{externalId}`. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 `CUSTOMER_HAS_ASSOCIATIONS` and `details` lists what is linked. While the organization's billing rules are being switched, the request returns 409 `BILLING_RULES_UPDATING`; retry it later.
      *
      * @param {Paid.DeleteCustomerByIdRequest} request
      * @param {Customers.RequestOptions} requestOptions - Request-specific configuration.
@@ -1321,7 +1321,7 @@ export class Customers {
     }
 
     /**
-     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 `CUSTOMER_HAS_ASSOCIATIONS` and `details` lists what is linked.
+     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 `CUSTOMER_HAS_ASSOCIATIONS` and `details` lists what is linked. While the organization's billing rules are being switched, the request returns 409 `BILLING_RULES_UPDATING`; retry it later.
      *
      * @param {Paid.DeleteCustomerByExternalIdRequest} request
      * @param {Customers.RequestOptions} requestOptions - Request-specific configuration.
@@ -1585,7 +1585,7 @@ export class Customers {
     }
 
     /**
-     * Immediately grant credits to a customer using an active credit currency key.
+     * Grant credits to a customer using an active credit currency key. Credits are spendable immediately unless `startsAt` is in the future.
      *
      * @param {Paid.GrantCustomerCreditsRequest} request
      * @param {Customers.RequestOptions} requestOptions - Request-specific configuration.
@@ -1773,7 +1773,7 @@ export class Customers {
     }
 
     /**
-     * List credit consumption that was recorded before a matching credit pool existed — for example usage that arrived before an invoice was paid or before a new period's credits were granted. Entries leave this list once they are applied to a pool or settled. Use the value returned as `customer.id`, for example `cus_abc123`. If you have your own customer ID, use `/api/v2/customers/external/{externalId}/credits/pending-consumption`.
+     * Deprecated. This list is always empty. There is no replacement, and the route will be removed after notice. Use the value returned as `customer.id`, for example `cus_abc123`. If you have your own customer ID, use `/api/v2/customers/external/{externalId}/credits/pending-consumption`.
      *
      * @param {Paid.ListCustomerPendingCreditConsumptionRequest} request
      * @param {Customers.RequestOptions} requestOptions - Request-specific configuration.
@@ -1876,7 +1876,7 @@ export class Customers {
     }
 
     /**
-     * List credit consumption recorded before a matching credit pool existed, for a customer looked up by external ID.
+     * Deprecated. This list is always empty. There is no replacement, and the route will be removed after notice. Looks up the customer by your own external ID.
      *
      * @param {Paid.ListCustomerPendingCreditConsumptionByExternalIdRequest} request
      * @param {Customers.RequestOptions} requestOptions - Request-specific configuration.
@@ -1979,7 +1979,7 @@ export class Customers {
     }
 
     /**
-     * Immediately grant credits to a customer looked up by external ID using an active credit currency key.
+     * Grant credits to a customer looked up by external ID using an active credit currency key. Credits are spendable immediately unless `startsAt` is in the future.
      *
      * @param {Paid.GrantCustomerCreditsByExternalIdRequest} request
      * @param {Customers.RequestOptions} requestOptions - Request-specific configuration.
@@ -2174,7 +2174,7 @@ export class Customers {
     }
 
     /**
-     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by Paid display ID.
+     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by Paid display ID. Needs virtual bank accounts enabled for your organization (`403 FEATURE_NOT_ENABLED` otherwise).
      *
      * @param {Paid.GetCustomerFundingInstructionsRequest} request
      * @param {Customers.RequestOptions} requestOptions - Request-specific configuration.
@@ -2269,7 +2269,7 @@ export class Customers {
     }
 
     /**
-     * Creates a dedicated virtual bank account for the customer to pay invoices by bank transfer, by Paid display ID. Returns the existing account if one already exists for the currency. Requires a live-mode organization with Stripe connected and Bank Transfers enabled on the Stripe account.
+     * Creates a dedicated virtual bank account for the customer to pay invoices by bank transfer, by Paid display ID. Returns the existing account if one already exists for the currency. Requires a live-mode organization with Stripe connected and Bank Transfers enabled on the Stripe account. Needs virtual bank accounts enabled for your organization (`403 FEATURE_NOT_ENABLED` otherwise).
      *
      * @param {Paid.CreateCustomerFundingInstructionsRequest} request
      * @param {Customers.RequestOptions} requestOptions - Request-specific configuration.
@@ -2368,7 +2368,7 @@ export class Customers {
     }
 
     /**
-     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by your external ID.
+     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by your external ID. Needs virtual bank accounts enabled for your organization (`403 FEATURE_NOT_ENABLED` otherwise).
      *
      * @param {Paid.GetCustomerFundingInstructionsByExternalIdRequest} request
      * @param {Customers.RequestOptions} requestOptions - Request-specific configuration.
@@ -2465,7 +2465,7 @@ export class Customers {
     }
 
     /**
-     * Creates a dedicated virtual bank account for the customer to pay invoices by bank transfer, by your external ID. Returns the existing account if one already exists for the currency. Requires a live-mode organization with Stripe connected and Bank Transfers enabled on the Stripe account.
+     * Creates a dedicated virtual bank account for the customer to pay invoices by bank transfer, by your external ID. Returns the existing account if one already exists for the currency. Requires a live-mode organization with Stripe connected and Bank Transfers enabled on the Stripe account. Needs virtual bank accounts enabled for your organization (`403 FEATURE_NOT_ENABLED` otherwise).
      *
      * @param {Paid.CreateCustomerFundingInstructionsByExternalIdRequest} request
      * @param {Customers.RequestOptions} requestOptions - Request-specific configuration.
@@ -5277,9 +5277,7 @@ export class Customers {
      *     await client.customers.setCustomerUnitCapByExternalId({
      *         externalId: "customer_123",
      *         externalCustomerUnitId: "tenant-a",
-     *         body: {
-     *             amount: 10000
-     *         }
+     *         body: {}
      *     })
      */
     public setCustomerUnitCapByExternalId(
@@ -5677,9 +5675,7 @@ export class Customers {
      *     await client.customers.setCustomerUnitCap({
      *         id: "cus_abc123",
      *         externalCustomerUnitId: "tenant-a",
-     *         body: {
-     *             amount: 10000
-     *         }
+     *         body: {}
      *     })
      */
     public setCustomerUnitCap(

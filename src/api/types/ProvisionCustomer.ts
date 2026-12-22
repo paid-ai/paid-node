@@ -9,7 +9,7 @@ export interface ProvisionCustomer {
     phone?: string;
     website?: string;
     billingAddress?: Paid.CustomerBillingAddressInput | null;
-    /** The customer state, `draft` or `active`. Defaults to `active`. */
+    /** Deprecated. A value sent is accepted and stored as `active`. */
     creationState?: ProvisionCustomer.CreationState;
     vatNumber?: string | null;
     metadata?: Record<string, unknown> | null;
@@ -18,7 +18,7 @@ export interface ProvisionCustomer {
 }
 
 export namespace ProvisionCustomer {
-    /** The customer state, `draft` or `active`. Defaults to `active`. */
+    /** Deprecated. A value sent is accepted and stored as `active`. */
     export const CreationState = {
         Draft: "draft",
         Active: "active",
