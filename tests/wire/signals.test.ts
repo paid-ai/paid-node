@@ -579,6 +579,34 @@ describe("Signals", () => {
         }).rejects.toThrow(Paid.InternalServerError);
     });
 
+    test("createSignals (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = { signals: [{ eventName: "x" }, { eventName: "x" }] };
+        const rawResponseBody = { error: "error" };
+        server
+            .mockEndpoint()
+            .post("/signals/bulk")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.signals.createSignals({
+                signals: [
+                    {
+                        eventName: "x",
+                    },
+                    {
+                        eventName: "x",
+                    },
+                ],
+            });
+        }).rejects.toThrow(Paid.ServiceUnavailableError);
+    });
+
     test("voidSignal (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new PaidClient({ token: "test", environment: server.baseUrl });
@@ -593,6 +621,7 @@ describe("Signals", () => {
                     orderLineAttributeId: "orderLineAttributeId",
                     nextBillingDate: "2024-01-15T09:30:00Z",
                     quantity: 1.1,
+                    quantityDecimal: "quantityDecimal",
                     nonBillable: true,
                 },
             ],
@@ -623,6 +652,7 @@ describe("Signals", () => {
                     orderLineAttributeId: "orderLineAttributeId",
                     nextBillingDate: "2024-01-15T09:30:00Z",
                     quantity: 1.1,
+                    quantityDecimal: "quantityDecimal",
                     nonBillable: true,
                 },
             ],
@@ -827,6 +857,7 @@ describe("Signals", () => {
                     orderLineAttributeId: "orderLineAttributeId",
                     nextBillingDate: "2024-01-15T09:30:00Z",
                     quantity: 1.1,
+                    quantityDecimal: "quantityDecimal",
                     nonBillable: true,
                 },
             ],
@@ -857,6 +888,7 @@ describe("Signals", () => {
                     orderLineAttributeId: "orderLineAttributeId",
                     nextBillingDate: "2024-01-15T09:30:00Z",
                     quantity: 1.1,
+                    quantityDecimal: "quantityDecimal",
                     nonBillable: true,
                 },
             ],

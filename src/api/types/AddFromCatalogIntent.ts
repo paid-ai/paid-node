@@ -10,6 +10,8 @@ export interface AddFromCatalogIntent {
     quantity?: number;
     /** Override unit price. Only for per-unit pricing. Amount in cents (minor currency units). */
     unitPriceMinor?: number;
+    /** A custom price per unit for this order, as exact decimal text in the currency's smallest unit (cents for USD): `"0.04"` is $0.0004. Works only on a fee with a single price per unit. A price below a cent works only for usage pricing, when sub-cent pricing is on for your organization; platform and one-time prices are whole cents, and seat-based fees can't be added from the catalog. Used instead of unitPriceMinor when both are sent. See [Sub-cent pricing](https://docs.paid.ai/documentation/billing/sub-cent-pricing). */
+    unitPriceDecimal?: string;
     /** How to charge the partial first period when adding an attribute mid-cycle. */
     chargeStub?: AddFromCatalogIntent.ChargeStub;
 }

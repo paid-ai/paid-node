@@ -13,7 +13,7 @@ export interface ListCustomersRequest {
     name?: string;
     /** Filter by customer status. churned: customers marked as churned. active: everyone else. */
     status?: Paid.ListCustomersRequestStatus;
-    /** Filter by creation state: draft or active. */
+    /** Deprecated. Customers are no longer created or updated as `draft`; `draft` finds only older ones. */
     creationState?: Paid.ListCustomersRequestCreationState;
     /** Only customers created on or after this date. Accepts an ISO 8601 date or date-time. Date-only values (e.g. 2026-06-30) are treated as UTC; date-times without an explicit timezone offset are ambiguous, so include one (e.g. 2026-06-30T00:00:00-05:00) when precision matters. */
     createdAtFrom?: string;

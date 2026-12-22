@@ -418,6 +418,28 @@ describe("Contacts", () => {
             .put("/contacts/id")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.contacts.updateContactById({
+                id: "id",
+                body: {},
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("updateContactById (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .put("/contacts/id")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
@@ -726,6 +748,28 @@ describe("Contacts", () => {
     });
 
     test("updateContactByExternalId (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new PaidClient({ token: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .put("/contacts/external/externalId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.contacts.updateContactByExternalId({
+                externalId: "externalId",
+                body: {},
+            });
+        }).rejects.toThrow(Paid.ConflictError);
+    });
+
+    test("updateContactByExternalId (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new PaidClient({ token: "test", environment: server.baseUrl });
         const rawRequestBody = {};

@@ -4,6 +4,8 @@ import type * as Paid from "../index.js";
 
 export interface Order {
     id: string;
+    /** Your own ID for this order, as set when it was created or last updated; null when it has none. Filter the order list by it with the externalId query parameter. */
+    externalId: string | null;
     customerId: string;
     billingCustomerId: string | null;
     billingContactIds: string[];
@@ -13,6 +15,10 @@ export interface Order {
     name: string;
     startDate: string;
     subscriptionTerms: number | null;
+    /** Three-letter ISO currency code of the order's amounts. */
+    currency: string;
+    /** Deprecated: the currency's ISO 4217 decimals, which every amount here is in: 2 for USD (4999 is $49.99), 0 for JPY (1500 is ¥1,500). Divide amounts by 10^currencyDecimals; never assume 100. */
+    currencyDecimals: number;
     billedAmountNoTax: number;
     billedTax: number;
     estimatedTax: number;
@@ -26,6 +32,10 @@ export interface Order {
     metadata: Record<string, unknown> | null;
     showPaymentLink: boolean | null;
     showBankDetails: boolean | null;
+    /** Whether the order's invoices include the customer's virtual bank account, when they have one in the invoice's currency. Null means the account's default setting applies. Present only for organizations with virtual bank accounts enabled. */
+    showVirtualBankAccount?: boolean | null;
+    /** Which of the billed customer's addresses the order's invoices show as Ship to, beside Bill to: `shipping` for its shipping address, which tax is then calculated on, `billing` for its billing address, or null for no Ship to. */
+    shipTo?: Order.ShipTo | null;
     autoPostInvoices: boolean | null;
     autoSendBillingEmails: boolean | null;
     autoSendPaymentEmails: boolean | null;
@@ -33,4 +43,13 @@ export interface Order {
     billingFrequencyOverridden: boolean;
     billingFrequencyOverride?: Paid.OrderBillingFrequencyOverride;
     purchaseOrderReference: string | null;
+}
+
+export namespace Order {
+    /** Which of the billed customer's addresses the order's invoices show as Ship to, beside Bill to: `shipping` for its shipping address, which tax is then calculated on, `billing` for its billing address, or null for no Ship to. */
+    export const ShipTo = {
+        Shipping: "shipping",
+        Billing: "billing",
+    } as const;
+    export type ShipTo = (typeof ShipTo)[keyof typeof ShipTo];
 }

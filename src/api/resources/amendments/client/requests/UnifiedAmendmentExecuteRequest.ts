@@ -23,6 +23,8 @@ export interface UnifiedAmendmentExecuteRequest {
     intents: Paid.UnifiedAmendmentIntent[];
     /** Recurring charges pick next-cycle vs settle-now. Usage price changes pick new usage only vs the whole current period. */
     defaultTreatment?: UnifiedAmendmentExecuteRequest.DefaultTreatment;
+    /** When the amendment takes effect. A UTC midnight is that day: omitted or today, now; a later day up to the order end schedules it for that day's UTC midnight (early access). Any other time is that exact time: a later one schedules the amendment for it, an earlier one returns 400 `EFFECTIVE_DATE_IN_PAST`. An earlier day returns 400 `EFFECTIVE_DATE_IN_PAST`, and a day that has already begun in the organisation's billing timezone 400 `EFFECTIVE_DATE_ALREADY_STARTED`. */
+    effectiveDate?: string;
     /** From preview. When set, execute recomputes the plan and returns 409 `PLAN_CONFLICT` if billing state has drifted. Omit only for one-shot execute. */
     planHash?: string;
 }
